@@ -68,7 +68,8 @@ Abre la dirección que aparece: casi siempre es http://localhost:4321.
 | ❓ | [01 · Preguntas clave](01-preguntas-clave.md) | Lo que decides tú |
 | 📜 | [02 · Constitución](02-constitucion.md) | Reglas que no se negocian |
 | 🍒 | [03 · Prompt camu camu](03-prompt-camucamu.md) | Ejercicio: la tienda como plantilla para vender camu camu |
-| 🏭 | [04 · Prompt plantilla](04-prompt-plantilla.md) | Siguiente paso: que la plantilla arme tiendas nuevas en minutos |
+| 🏭 | [04 · Prompt plantilla](04-prompt-plantilla.md) | El pedido: que la plantilla arme tiendas nuevas en minutos |
+| 🧩 | Plantilla: [inventario](specs/003-plantilla/inventario.md) · [spec](specs/003-plantilla/spec.md) | Qué sirve de camucamu, qué falta y cómo va a quedar. Aprobada el 16 de diciembre de 2026 |
 | 🎬 | [05 · Prompt videos](05-prompt-videos.md) | Videos con IA para agrocamucamu.com, y lo aprendido a la plantilla |
 | 🎯 | [Especificación](specs/001-hub-omnicanal/spec.md) | Qué hace el sistema |
 | 🤖 | [Matriz de automatización](specs/001-hub-omnicanal/matriz-automatizacion.md) | Qué se automatiza |

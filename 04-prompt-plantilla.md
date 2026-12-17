@@ -8,6 +8,7 @@
 | 13-dic | El módulo de inventario y la ronda 004 (buscadores) |
 | 16-dic | La arquitectura por módulos, los tres estados de una tienda, la apertura a Google, los permisos sanitarios, los videos, lo que el usuario corrigió del diseño, lo que hay que pedirle al cliente desde el primer día y las trampas al trabajar |
 | 16-dic | La ronda 006: el servidor también por módulos y por capas, las buenas prácticas como reglas que una prueba vigila, y el método para mover código sin romper nada |
+| 16-dic | **Fases 0 y 1 hechas:** [inventario](specs/003-plantilla/inventario.md) y [spec](specs/003-plantilla/spec.md). El usuario las aprobó con dos decisiones: el pedido mínimo era especial de camucamu y no va en la plantilla, y un producto sin su permiso se puede pedir, pero no sale en Google |
 
 ## Contexto
 
@@ -58,7 +59,7 @@
   - `specs/004-seo/`: `informe.md` y `guia.md`;
   - `specs/006-arquitectura/`: `plan.md` e `informe.md`.
   - Las specs de las rondas 002 a 004 nombran el código como `src/lib/…` y `worker/….js`. Esos archivos ya no existen: las tablas «antes y ahora» están en el README.
-- **Ojo: la rama `camucamu` tiene un solo commit, local** (`83d5cbc`, del 16 de diciembre), con el código de antes de la ronda 006. Lo de la 006 está en el árbol de trabajo. Antes de copiar nada se revisa con `git status`, y si hay cambios sin guardar se le pide al usuario el commit.
+- **Ojo: los commits de la rama `camucamu` son locales** (`83d5cbc`, de antes de la ronda 006, y `4897369`, con ella). El último, `cf96dde`, es lo que está publicado: el paso de `http` a `https` y el `robots.txt` sin bloqueos. Antes de copiar nada se revisa con `git status`, y si hay cambios sin guardar se le pide al usuario el commit.
 
 ## Objetivo
 
@@ -534,7 +535,7 @@ Van en la guía para la IA:
 - **Lo publicado:** ecommer.1treu1.com y agrocamucamu.com siguen funcionando. agrocamucamu.com recibe pedidos reales y ya está abierta a Google: sus direcciones no cambian.
 - **Ecommerce-camucamu:** solo se lee, y no se hace ningún commit ahí sin pedirlo.
 - **El proyecto camucamu:** `D:\EPM\proyectos\camucamu` sigue de solo lectura. No se leen sus claves ni se cierra su servidor.
-- **Git:** Ecommerce no es repo git. Antes de cambiar nada: `git init` y un primer commit con lo que hay, para poder volver atrás. Después, commits solo si los pido.
+- **Git:** Ecommerce es repo git desde el 16 de diciembre, sin remoto. El primer commit (`3ffa9de`) es el punto para volver atrás. Commits solo si los pido.
 - **Publicar:** nada nuevo sin preguntar. No tocar la redirección de 1treu1.com.
 - **Nada inventado:** ni testimonios, ni reseñas, ni certificaciones, ni INVIMA, ni beneficios de salud. Las fotos de archivo llevan origen y licencia, y nunca se presentan como producto del cliente.
 - **Personas:** nadie reconocible sale sin su permiso firmado, y los originales con caras no se suben a servicios externos.
@@ -546,7 +547,7 @@ Van en la guía para la IA:
 
 ## Decisiones antes de empezar
 
-Con la recomendación de cada una:
+Con la recomendación de cada una. La spec las toma todas. Lo que cambió está en sus decisiones 11 a 15:
 
 1. **Cómo se reparten las tiendas.** Cada tienda puede ser una copia de la plantilla con su propio Cloudflare, o todas pueden vivir en una sola plataforma. *Recomendado: la copia por tienda.*
 2. **Qué diseños se aceptan primero.** *Recomendado: HTML y Figma*; capturas y sitios existentes después.
@@ -564,4 +565,4 @@ Con la recomendación de cada una:
 
 ## Primer paso
 
-Solo el inventario y la spec (fases 0 y 1), con todo lo hecho en camucamu hasta hoy. No se empieza de cero: se parte de `src/modulos`, `worker/`, `components/admin`, `pruebas/` y `PLANTILLA.md`. Mostrarlos antes de mover código.
+**Hecho el 16 de diciembre de 2026.** Solo el inventario y la spec (fases 0 y 1), con todo lo hecho en camucamu hasta hoy. No se empieza de cero: se parte de `src/modulos`, `worker/`, `components/admin`, `pruebas/` y `PLANTILLA.md`. Mostrarlos antes de mover código.
