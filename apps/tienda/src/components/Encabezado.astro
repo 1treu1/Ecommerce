@@ -1,0 +1,24 @@
+---
+import { ShoppingBag } from '@lucide/astro';
+import { negocio } from '../negocio';
+
+interface Props {
+  class?: string;
+}
+const enlaces = [
+  ['/#cocina', 'Productos'],
+  ['/#llegada', 'Cómo llega'],
+  ['/#preguntas', 'Preguntas'],
+];
+---
+
+<header class:list={['flex items-center justify-between gap-6 px-margen', Astro.props.class]}>
+  <a href="/" class="py-3 font-semibold whitespace-nowrap">{negocio.nombre}</a>
+  <nav aria-label="Principal" class="flex items-center gap-[clamp(1rem,2vw,1.75rem)]">
+    {enlaces.map(([href, texto]) => <a href={href} class="enlace hidden py-3 decoration-transparent hover:decoration-current md:block">{texto}</a>)}
+    <a href="/pedido/" data-carrito class="flex items-center gap-2 py-3 font-semibold">
+      <ShoppingBag size={20} stroke-width={2.25} aria-hidden="true" />
+      <span>Carrito<span data-carrito-cuenta></span></span>
+    </a>
+  </nav>
+</header>

@@ -1,0 +1,14 @@
+{
+  // Publica la carpeta dist en Cloudflare. Es gratis: son solo archivos.
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "ecommer",
+  "compatibility_date": "2026-12-01",
+  // La dirección de la tienda. Cloudflare crea solo el registro del dominio y el certificado.
+  "routes": [{ "pattern": "ecommer.1treu1.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

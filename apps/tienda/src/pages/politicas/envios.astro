@@ -1,0 +1,31 @@
+---
+import Texto from '../../layouts/Texto.astro';
+import { negocio } from '../../negocio';
+import { cop } from '../../lib/dinero';
+---
+
+<Texto titulo="Envíos" resumen="A dónde llevamos, cuánto tarda y qué pasa si algo se enreda.">
+  <h2>A dónde llevamos</h2>
+  <p>A casi todo el país. Si la transportadora no llega a tu municipio, te avisamos por WhatsApp antes de enviar y no pagas nada.</p>
+
+  <h2>Cuánto tarda</h2>
+  <p>Contamos días hábiles, de lunes a viernes sin festivos, desde que confirmas el pedido por WhatsApp.</p>
+  <table>
+    <thead><tr><th>Ciudad</th><th>Días hábiles</th></tr></thead>
+    <tbody>
+      {Object.entries(negocio.entrega).map(([ciudad, [min, max]]) => <tr><td>{ciudad}</td><td>{min} a {max}</td></tr>)}
+    </tbody>
+  </table>
+
+  <h2>Cuánto cuesta</h2>
+  <p>{negocio.envio ? `${cop(negocio.envio)} por pedido.` : 'Nada. El envío ya está incluido en el precio que ves.'}</p>
+
+  <h2>Cómo pagas</h2>
+  <p>En efectivo cuando te llega. Si prefieres pagar antes, te mandamos los datos por WhatsApp.</p>
+
+  <h2>Si no estás cuando llegan</h2>
+  <p>La transportadora te llama o vuelve a pasar. Si no logra entregarlo, el paquete se regresa y, si era contraentrega, no pagas nada.</p>
+
+  <h2>Si se demora</h2>
+  <p>Escríbenos y te decimos dónde va. Si pasan 30 días calendario y no te ha llegado, puedes cancelar el pedido. Si ya habías pagado, te devolvemos todo en máximo 15 días calendario.</p>
+</Texto>

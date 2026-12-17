@@ -1,0 +1,35 @@
+---
+import Texto from '../../layouts/Texto.astro';
+import { vendedor } from '../../lib/tienda';
+import { negocio } from '../../negocio';
+---
+
+<Texto titulo="Términos" resumen="Las reglas de comprar aquí, en palabras sencillas.">
+  <h2>Quién vende</h2>
+  <p>{vendedor.nombre}, NIT {vendedor.nit}, con el nombre de {negocio.nombre}. {vendedor.direccion}, {vendedor.ciudad}. Correo: {vendedor.correo}. WhatsApp: {vendedor.whatsapp}.</p>
+
+  <h2>Cómo se hace un pedido</h2>
+  <ol>
+    <li>Escoges los productos y llenas tus datos. Antes de enviar ves el resumen y puedes corregirlo.</li>
+    <li>El pedido se abre en tu WhatsApp y tú lo envías.</li>
+    <li>A más tardar al día siguiente te respondemos con el precio total, cómo pagas y cuándo llega.</li>
+  </ol>
+  <p>La compra queda en firme cuando lo confirmamos contigo. Hasta ese momento puedes cancelar sin costo.</p>
+
+  <h2>Precios</h2>
+  <p>Están en pesos colombianos y son finales: incluyen impuestos{negocio.envio ? '' : ' y envío'}. Si un precio está mal escrito, te avisamos antes de confirmar y decides si sigues.</p>
+
+  <h2>Si se agota</h2>
+  <p>Te avisamos de inmediato. Si ya habías pagado, te devolvemos todo en máximo 15 días calendario.</p>
+
+  <h2>Pagos, entregas y cambios</h2>
+  <p>Están explicados en <a href="/politicas/envios/">Envíos</a> y en <a href="/politicas/cambios/">Cambios y garantía</a>.</p>
+
+  <h2>Quién puede comprar</h2>
+  <p>Mayores de edad. Si eres menor, que el pedido lo haga un adulto.</p>
+
+  <h2>Si tenemos un desacuerdo</h2>
+  <p>
+    Primero <a href="/reclamos/">radica tu reclamo</a> y lo resolvemos. Aplican las leyes de Colombia, y la autoridad que te protege es la <a href="https://www.sic.gov.co/" rel="noopener">Superintendencia de Industria y Comercio</a>.
+  </p>
+</Texto>

@@ -1,0 +1,56 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { negocio } from '../negocio';
+import { faltantes } from '../lib/tienda';
+import AvisoPrueba from '../components/AvisoPrueba.astro';
+import Medicion from '../components/Medicion.astro';
+import Carrito from '../components/islas/Carrito.tsx';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  imagen?: string;
+  indexar?: boolean;
+  tipo?: 'website' | 'product';
+}
+const { titulo, descripcion = negocio.descripcion, imagen = '/compartir.jpg', indexar = true, tipo = 'website' } = Astro.props;
+const aqui = new URL(Astro.url.pathname, Astro.site);
+const prueba = (await faltantes()).length > 0;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Pasar de una página a otra lo anima el navegador. Va de primeras: si llega tarde, el navegador lo cancela. */}
+    <style is:inline>
+      @view-transition { navigation: auto; }
+    </style>
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={aqui} />
+    {(prueba || !indexar) && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Catálogo" href="/catalogo.xml" />
+    <meta name="theme-color" content="#1c3f94" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={aqui} />
+    <meta property="og:image" content={new URL(imagen, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--fuente" preload />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-foreground focus:p-4 focus:text-background">Saltar al contenido</a>
+    <AvisoPrueba />
+    <slot />
+    <Carrito client:calma enPedido={Astro.url.pathname.startsWith('/pedido')} />
+    <Medicion />
+  </body>
+</html>

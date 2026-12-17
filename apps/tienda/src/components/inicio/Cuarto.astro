@@ -1,0 +1,183 @@
+---
+// Un cuarto de la casa con sus productos. Cada cuarto se muestra distinto para que el recorrido no canse.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { cuartos, type IdCuarto } from '../../data/cuartos';
+import { nombrePack, type Producto } from '../../lib/tienda';
+import { cop } from '../../lib/dinero';
+import Foto from '../Foto.astro';
+
+interface Props {
+  id: IdCuarto;
+  productos: Producto[];
+  forma: 'filas' | 'campo' | 'precios' | 'grande';
+  imagen?: { src: ImageMetadata; alt: string };
+}
+const { id, productos, forma, imagen } = Astro.props;
+const { nombre, frase, fondo } = cuartos[id];
+const [anchoDibujo, altoDibujo] = id === 'cocina' || id === 'alcoba' ? [350, 220] : [212, 220];
+const enlace = (p: Producto) => `/producto/${p.id}/`;
+const desde = (p: Producto) => `${p.data.packs.length > 1 ? 'Desde ' : ''}${cop(p.data.packs[0].precio)}`;
+---
+
+<section id={id} class:list={['cuarto', forma]} aria-labelledby={`titulo-${id}`}>
+  <svg class="lg:hidden w-full" viewBox={`0 0 ${anchoDibujo} ${altoDibujo}`} aria-hidden="true">
+    <use href={`#c-${id}`} width={anchoDibujo} height={altoDibujo}></use>
+  </svg>
+
+  <div class="dentro">
+    <header class="sube">
+      <h2 id={`titulo-${id}`} class="text-titulo">{nombre}</h2>
+      <p class="pt-3 text-guia leading-snug">{frase}</p>
+    </header>
+
+    {
+      forma === 'filas' && (
+        <ul class="flex flex-col gap-7">
+          {productos.map((p, i) => (
+            <li class="sube" style={`--i:${i}`}>
+              <a href={enlace(p)} class="group grid grid-cols-[38%_1fr] items-center gap-[clamp(1rem,2vw,2rem)]">
+                <div class="cuadro aspect-square" style={`background:${fondo}`}>
+                  <Foto src={p.data.fotos[0].src} alt={p.data.fotos[0].alt} sizes="20rem" />
+                </div>
+                <div>
+                  <h3 class="text-guia">{p.data.nombre}</h3>
+                  <p class="pt-2 max-lg:hidden">{p.data.resumen}</p>
+                  <p class="pt-3 font-semibold">
+                    {desde(p)} <span class="enlace ml-3 font-normal">Ver</span>
+                  </p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      forma === 'campo' && (
+        <ul class="grid gap-x-[clamp(1rem,2vw,2rem)] gap-y-10 sm:grid-cols-[7fr_5fr]">
+          {productos.map((p, i) => (
+            <li class:list={['sube', i % 2 && 'sm:self-end']} style={`--i:${i}`}>
+              <a href={enlace(p)} class="group block">
+                <div class="cuadro aspect-square" style={`background:${fondo}`}>
+                  <Foto src={p.data.fotos[0].src} alt={p.data.fotos[0].alt} sizes="28rem" />
+                </div>
+                <h3 class="pt-4 text-guia">{p.data.nombre}</h3>
+                <p class="pt-2 font-semibold">
+                  {desde(p)} <span class="enlace ml-3 font-normal">Ver</span>
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      forma === 'precios' && (
+        <ul class="flex flex-col gap-10">
+          {productos.map((p, i) => (
+            <li class="sube" style={`--i:${i}`}>
+              <a href={enlace(p)} class="group grid grid-cols-[6.5rem_1fr] gap-x-5 gap-y-4 sm:grid-cols-[9rem_1fr]">
+                <div class="cuadro aspect-square" style={`background:${fondo}`}>
+                  <Foto src={p.data.fotos[0].src} alt={p.data.fotos[0].alt} sizes="10rem" />
+                </div>
+                <div>
+                  <h3 class="text-guia">{p.data.nombre}</h3>
+                  <p class="pt-2">{p.data.resumen}</p>
+                </div>
+                <dl class="col-span-2 grid gap-1 sm:col-span-1 sm:col-start-2">
+                  {p.data.packs.map((pack) => (
+                    <div class="flex items-baseline justify-between gap-4 bg-secondary px-4 py-2.5 transition-colors duration-200 group-hover:bg-foreground group-hover:text-background">
+                      <dt>{nombrePack(p, pack.unidades)}</dt>
+                      <dd class="font-semibold">{cop(pack.precio)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      forma === 'grande' &&
+        productos.map((p) => (
+          <a href={enlace(p)} class="sube group grid items-end gap-x-8 gap-y-6 sm:grid-cols-[3fr_2fr]">
+            <div class="cuadro aspect-square">
+              <Foto src={p.data.fotos[0].src} alt={p.data.fotos[0].alt} sizes="32rem" />
+            </div>
+            <div class="sm:pb-10">
+              <h3 class="text-guia">{p.data.nombre}</h3>
+              <p class="pt-2">{p.data.resumen}</p>
+              <p class="pt-5 text-titulo leading-none font-extrabold tracking-[-0.04em]">{cop(p.data.packs[0].precio)}</p>
+              <p class="pt-3">
+                <span class="enlace">Ver el producto</span>
+              </p>
+            </div>
+          </a>
+        ))
+    }
+  </div>
+
+  {
+    imagen && (
+      <figure class="asienta foto">
+        <Image src={imagen.src} alt={imagen.alt} widths={[640, 1000, 1600]} sizes="(min-width: 64rem) 53vw, 100vw" width={1600} loading="lazy" />
+      </figure>
+    )
+  }
+</section>
+
+<style>
+  .cuarto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .dentro {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3.25rem);
+    padding: 2.5rem var(--margen) 4.5rem;
+  }
+  .foto :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .cuadro {
+    overflow: clip;
+  }
+  .cuadro :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--salida);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .cuadro :global(img) {
+      transform: scale(1.05);
+    }
+    .group:hover .enlace {
+      text-decoration-thickness: 0.14em;
+    }
+  }
+  .campo {
+    background: #3f6e4a;
+    color: #f7f3ea;
+  }
+  .grande {
+    background: #c5d4ee;
+  }
+  @media (min-width: 64rem) {
+    .cuarto {
+      min-height: 100svh;
+    }
+    .dentro {
+      padding: clamp(4rem, 9vh, 7rem) var(--margen) clamp(4rem, 9vh, 7rem) clamp(2.5rem, 4.5vw, 4.5rem);
+    }
+  }
+</style>

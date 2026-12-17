@@ -1,0 +1,57 @@
+---
+// La casa vista en corte. Los dibujos se generan una vez; aquí solo se arma la casa y se enlazan los cuartos.
+import simbolos from './cuartos.svg?raw';
+import exterior from './exterior.svg?raw';
+import { cuartos, type IdCuarto } from '../../data/cuartos';
+
+const dentro = (svg: string) => svg.replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+
+const sitios: [string, number, number, number, number][] = [
+  ['alcoba', 42, 126, 350, 220],
+  ['bano', 406, 126, 212, 220],
+  ['ropas', 42, 360, 212, 220],
+  ['cocina', 268, 360, 350, 220],
+  ['porteria', 42, 594, 350, 218],
+  ['util', 406, 594, 212, 218],
+];
+---
+
+<svg class:list={['casa', Astro.props.class]} viewBox="0 0 660 864" preserveAspectRatio="xMidYMid slice" role="group" aria-label="La casa por dentro. Cada cuarto lleva a sus productos.">
+  <Fragment set:html={dentro(simbolos)} />
+  <g aria-hidden="true" set:html={dentro(exterior)} />
+  {
+    sitios.map(([id, x, y, w, h]) => {
+      const lugar = cuartos[id as IdCuarto];
+      return lugar ? (
+        <a href={`#${id}`} data-lugar={id} aria-label={lugar.nombre}>
+          <use href={`#c-${id}`} x={x} y={y} width={w} height={h} />
+          <rect class="penumbra" x={x} y={y} width={w} height={h} />
+        </a>
+      ) : (
+        <g data-lugar={id} aria-hidden="true">
+          <use href={`#c-${id}`} x={x} y={y} width={w} height={h} />
+          <rect class="penumbra" x={x} y={y} width={w} height={h} />
+        </g>
+      );
+    })
+  }
+</svg>
+
+<style>
+  .penumbra {
+    fill: #2a1d17;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  /* Con un cuarto elegido, los demás apagan la luz. */
+  .casa[data-luz] [data-lugar] .penumbra {
+    opacity: 0.66;
+  }
+  .casa[data-luz='cocina'] [data-lugar='cocina'] .penumbra,
+  .casa[data-luz='ropas'] [data-lugar='ropas'] .penumbra,
+  .casa[data-luz='alcoba'] [data-lugar='alcoba'] .penumbra,
+  .casa[data-luz='bano'] [data-lugar='bano'] .penumbra,
+  .casa [data-lugar]:hover .penumbra {
+    opacity: 0 !important;
+  }
+</style>

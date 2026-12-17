@@ -1,0 +1,130 @@
+---
+// Cómo llega el pedido, escrito como un recibo. Con JavaScript, pone las fechas reales según la ciudad.
+import { Image } from 'astro:assets';
+import puertaRoja from '../../assets/fotos/puerta-roja.jpg';
+import { negocio } from '../../negocio';
+
+const ciudades = Object.entries(negocio.entrega);
+const [primera, [minimo, maximo]] = ciudades[0];
+
+// El borde de abajo, en zigzag.
+const dientes = 26;
+const zigzag = Array.from({ length: dientes * 2 + 1 }, (_, i) => {
+  const x = 100 - (i * 100) / (dientes * 2);
+  return `${x.toFixed(2)}% ${i % 2 ? 'calc(100% - 0.8rem)' : '100%'}`;
+}).join(', ');
+---
+
+<section id="llegada" class="ancho grid gap-x-6 overflow-clip bg-accent px-margen text-accent-foreground lg:grid-cols-12">
+  <div class="flex flex-col pt-(--aire) lg:col-span-5">
+    <h2 class="sube text-titulo">Así llega a tu puerta</h2>
+    <p class="sube max-w-[30ch] pt-4 text-guia leading-snug" style="--i:1">Elige tu ciudad y mira cuándo lo recibes si lo pides hoy.</p>
+    <figure class="asienta mt-12 max-lg:hidden">
+      <Image src={puertaRoja} alt="Puerta de madera roja con marco de piedra en una casa de La Candelaria, en Bogotá" widths={[600, 1000, 1400]} sizes="40vw" width={1400} loading="lazy" class="aspect-[4/5] w-full object-cover" />
+    </figure>
+  </div>
+
+  <div class="recibo sube my-12 self-center bg-card text-card-foreground lg:col-span-5 lg:col-start-7 lg:my-(--aire)" style={`--i:2; clip-path: polygon(0 0, 100% 0, ${zigzag})`} data-recibo>
+    <label class="flex items-center justify-between gap-4 font-semibold">
+      <span>Te llega a</span>
+      <select class="campo-texto !w-auto !bg-background font-semibold" data-ciudades>
+        {ciudades.map(([nombre, dias]) => <option value={dias.join()}>{nombre}</option>)}
+      </select>
+    </label>
+
+    <h3 data-fecha="hoy">Hoy</h3>
+    <dl>
+      <div><dt>Haces el pedido aquí</dt><dd>1 minuto</dd></div>
+      <div><dt>Lo confirmamos</dt><dd>por WhatsApp</dd></div>
+    </dl>
+
+    <h3 data-fecha="sale">El siguiente día hábil</h3>
+    <dl>
+      <div><dt>Sale para tu ciudad</dt><dd>con guía</dd></div>
+    </dl>
+
+    <h3 data-fecha="llega">De {minimo} a {maximo} días hábiles</h3>
+    <dl>
+      <div><dt>Tocan a tu puerta</dt><dd data-ciudad>{primera}</dd></div>
+    </dl>
+
+    <p class="final"><span>Pagas en la puerta</span><span>{negocio.envio ? 'producto y envío' : 'envío incluido'}</span></p>
+  </div>
+</section>
+
+<style>
+  .recibo {
+    padding: 1.75rem clamp(1.25rem, 2.4vw, 2rem) 2.5rem;
+  }
+  .recibo h3 {
+    padding: 1.75rem 0 0.4rem;
+    font-size: var(--text-guia);
+  }
+  .recibo dl div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+  }
+  /* Los puntos que unen lo que pasa con cuánto tarda. */
+  .recibo dt {
+    display: contents;
+  }
+  .recibo dd {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .recibo dd::before {
+    content: '';
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 4px dotted currentColor;
+    opacity: 0.28;
+    transform: translateY(-0.2em);
+  }
+  .final {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2rem calc(-1 * clamp(1.25rem, 2.4vw, 2rem)) 0;
+    padding: 1rem clamp(1.25rem, 2.4vw, 2rem);
+    max-width: none;
+    background: var(--foreground);
+    color: var(--background);
+    font-weight: 600;
+  }
+  @media (max-width: 63.99rem) {
+    .recibo {
+      margin-top: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  import { calendario, enPalabras, hoyEnColombia } from '../../lib/fechas';
+
+  const recibo = document.querySelector<HTMLElement>('[data-recibo]')!;
+  const lista = recibo.querySelector<HTMLSelectElement>('[data-ciudades]')!;
+  const poner = (dato: string, texto: string) => {
+    recibo.querySelector(`[data-fecha="${dato}"]`)!.textContent = texto;
+  };
+
+  function escribir() {
+    const [minimo, maximo] = lista.value.split(',').map(Number);
+    const hoy = hoyEnColombia();
+    const { sale, desde, hasta } = calendario(hoy, [minimo, maximo]);
+    poner('hoy', `Hoy, ${enPalabras(hoy)}`);
+    const salida = enPalabras(sale);
+    poner('sale', salida[0].toUpperCase() + salida.slice(1));
+    poner('llega', `Entre el ${enPalabras(desde)} y el ${enPalabras(hasta)}`.replace(/ de (\S+) y el (.*) de \1$/, ' y el $2 de $1'));
+    const ciudad = lista.selectedOptions[0].text;
+    recibo.querySelector('[data-ciudad]')!.textContent = ciudad === 'Otra ciudad' ? 'tu ciudad' : ciudad;
+  }
+  lista.addEventListener('change', escribir);
+  escribir();
+</script>

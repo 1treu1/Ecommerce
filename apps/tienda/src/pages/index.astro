@@ -1,0 +1,342 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import Casa from '../components/casa/Casa.astro';
+import Cuarto from '../components/inicio/Cuarto.astro';
+import Llegada from '../components/inicio/Llegada.astro';
+import Preguntas from '../components/inicio/Preguntas.astro';
+import { idsCuartos, type IdCuarto } from '../data/cuartos';
+import { escribirnos, todos } from '../lib/tienda';
+import { negocio } from '../negocio';
+import puertaAzul from '../assets/fotos/puerta-azul.jpg';
+import mercado from '../assets/fotos/mercado.jpg';
+import pinzas from '../assets/fotos/pinzas.jpg';
+
+const productos = await todos();
+
+const formas = { cocina: 'filas', ropas: 'campo', alcoba: 'precios', bano: 'grande' } as const;
+const imagenes: Partial<Record<IdCuarto, { src: ImageMetadata; alt: string }>> = {
+  cocina: { src: mercado, alt: 'Pasillo de una plaza de mercado en Bogotá, con puestos de frutas y verduras' },
+  ropas: { src: pinzas, alt: 'Pinzas de madera y de colores colgadas de una cuerda' },
+};
+
+const organizacion = {
+  '@context': 'https://schema.org',
+  '@type': 'OnlineStore',
+  name: negocio.nombre,
+  description: negocio.descripcion,
+  url: negocio.dominio,
+};
+---
+
+<Base titulo={`${negocio.nombre}: pagas en la puerta`}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(organizacion)} is:inline />
+
+  <div class="escena">
+    <div class="azul" aria-hidden="true"></div>
+    <Encabezado class="cabeza sobre-azul" />
+
+    <main id="contenido" class="contents">
+      <div class="puerta">
+        <div class="marco">
+          {
+            (['izquierda', 'derecha'] as const).map((lado) => (
+              <div class:list={['hoja', lado]} aria-hidden={lado === 'derecha' ? 'true' : undefined}>
+                <Picture
+                  src={puertaAzul}
+                  alt={lado === 'izquierda' ? 'Puerta azul de madera con marco amarillo en una casa de Bogotá' : ''}
+                  formats={['avif', 'webp']}
+                  widths={[480, 720, 1000, 1400]}
+                  sizes="(min-width: 64rem) 47vw, 94vw"
+                  width={1400}
+                  loading="eager"
+                  fetchpriority={lado === 'izquierda' ? 'high' : 'auto'}
+                />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <section class="portada sobre-azul">
+        <h1 class="cartel">
+          <span class="linea"><span>pagas en</span></span>
+          <span class="linea"><span>la puerta</span></span>
+        </h1>
+        <div class="texto">
+          <p class="text-guia leading-snug">Organizadores para cada cuarto de la casa. Los pides hoy sin pagar nada y los pagas cuando te llegan.</p>
+          <a href="#cocina" class="boton boton-amarillo">Ver los productos</a>
+        </div>
+      </section>
+
+      <div class="fija">
+        <h2 class="px-margen pb-6 text-titulo lg:hidden">Escoge un cuarto</h2>
+        <div class="marco"><Casa /></div>
+      </div>
+
+      <div class="cuartos">
+        {
+          idsCuartos.map((id) => (
+            <Cuarto id={id} productos={productos.filter((p) => p.data.cuarto === id)} forma={formas[id]} imagen={imagenes[id]} />
+          ))
+        }
+      </div>
+
+      <Llegada />
+      <Preguntas />
+
+      <section class="ancho cierre sobre-azul" aria-labelledby="ayuda">
+        <div>
+          <h2 id="ayuda" class="sube text-titulo">¿No sabes cuál te sirve?</h2>
+          <p class="sube max-w-[26ch] text-guia leading-snug" style="--i:1">Mándanos una foto del cuarto y te ayudamos a escoger.</p>
+          <a class="sube boton boton-amarillo" style="--i:2" href={escribirnos('Hola, les mando una foto del cuarto que quiero organizar.')}>Escribir por WhatsApp</a>
+        </div>
+        <svg viewBox="0 0 350 218" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="#c-porteria" width="350" height="218"></use>
+        </svg>
+      </section>
+    </main>
+  </div>
+
+  <Pie fotos />
+</Base>
+
+<style>
+  .marco {
+    position: relative;
+    height: 100%;
+    overflow: clip;
+  }
+  .marco :global(.casa) {
+    width: 100%;
+    height: 100%;
+  }
+  .hoja {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .hoja :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .izquierda {
+    transform-origin: 0 50%;
+  }
+  .derecha {
+    transform-origin: 100% 50%;
+  }
+  /* El azul se repite aquí, debajo del texto, para que siempre haya contraste. */
+  .portada,
+  .cierre,
+  .escena > :global(.cabeza) {
+    background: var(--primary);
+    color: #f7f3ea;
+  }
+  .cartel {
+    font-size: 21vw;
+    line-height: 0.88;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+  .linea {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.04em;
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
+  }
+  /* Las dos líneas van corridas para que la p de arriba no choque con la l de abajo. */
+  .linea:first-child {
+    text-align: right;
+  }
+  .linea > span {
+    display: block;
+  }
+
+  @media (max-width: 63.99rem) {
+    .puerta {
+      height: calc(min(50svh, 100svh - 24rem) - var(--aviso, 0px));
+      padding: 0 0.75rem;
+      background: var(--primary);
+    }
+    .derecha {
+      display: none;
+    }
+    .portada {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      padding: 0 var(--margen) 2.5rem;
+    }
+    .cartel {
+      margin-top: -0.5em;
+    }
+    .texto {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .fija {
+      padding-top: 4rem;
+    }
+    .fija .marco {
+      aspect-ratio: 660 / 864;
+    }
+    .cierre > div {
+      padding: 4.5rem var(--margen) 3rem;
+    }
+  }
+
+  .cierre > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .cierre svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (min-width: 64rem) {
+    .escena {
+      display: grid;
+      grid-template-columns: 47vw minmax(0, 1fr);
+      position: relative;
+    }
+    .azul {
+      grid-area: 1 / 1 / 2 / -1;
+      background: var(--primary);
+    }
+    .escena > :global(.cabeza) {
+      grid-area: 1 / 2;
+      align-self: start;
+      z-index: 4;
+      padding-top: 0.75rem;
+      padding-left: clamp(2.5rem, 4.5vw, 4.5rem);
+    }
+    .puerta,
+    .fija {
+      height: 100svh;
+      padding: 1.25rem 0 1.25rem 1.25rem;
+    }
+    .puerta {
+      grid-area: 1 / 1;
+      z-index: 2;
+    }
+    /* La unión real de las dos hojas está al 46 % de la foto. Se montan un poco para que no se vea la raya. */
+    .izquierda {
+      clip-path: inset(0 53% 0 0);
+    }
+    .derecha {
+      clip-path: inset(0 0 0 46%);
+    }
+    .fija {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: start;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    /* Cuando el código la pasa adentro, la puerta se queda quieta con la casa y se abre. */
+    .fija > :global(.puerta) {
+      position: absolute;
+      inset: 0;
+    }
+    .portada {
+      grid-area: 1 / 2;
+      z-index: 3;
+      min-height: calc(100svh - var(--aviso, 0px));
+      display: flex;
+      flex-direction: column-reverse;
+      gap: clamp(2rem, 5vh, 3.5rem);
+      padding: 6rem var(--margen) clamp(1.5rem, 4vh, 2.5rem) clamp(2.5rem, 4.5vw, 4.5rem);
+    }
+    .cartel {
+      font-size: min(12.4vw, 27svh);
+      line-height: 0.82;
+      margin-left: -2rem;
+    }
+    .linea:last-child {
+      width: max-content;
+      margin-left: calc(-10vw - clamp(2.5rem, 4.5vw, 4.5rem) + 2rem);
+    }
+    .texto {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.75rem;
+      max-width: 27rem;
+    }
+    .cuartos {
+      grid-area: 2 / 2;
+    }
+    .escena :global(.ancho) {
+      grid-column: 1 / -1;
+      position: relative;
+      z-index: 2;
+      background-color: var(--background);
+    }
+    .escena :global(.ancho.bg-accent) {
+      background-color: var(--accent);
+    }
+    .escena .cierre {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      height: min(78svh, 46vw);
+      background: var(--primary);
+    }
+    .cierre > div {
+      justify-content: center;
+      padding: 0 var(--margen);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .linea > span {
+      animation: linea 900ms var(--larga) both;
+      animation-delay: 120ms;
+    }
+    .linea:last-child > span {
+      animation-delay: 220ms;
+    }
+    .texto > * {
+      animation: llega 600ms var(--salida) 450ms both;
+    }
+    .texto > :last-child {
+      animation-delay: 540ms;
+    }
+    .puerta .marco {
+      animation: asoma 1100ms var(--larga) both;
+    }
+  }
+  @keyframes linea {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes llega {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes asoma {
+    from {
+      transform: scale(1.03);
+    }
+  }
+</style>
+
+<script>
+  // La puerta que se abre y la cámara que recorre la casa: solo en pantallas grandes y si no molesta el movimiento.
+  if (matchMedia('(min-width: 64rem) and (prefers-reduced-motion: no-preference)').matches) {
+    import('../scripts/casa').then(({ abrir }) => abrir());
+  }
+</script>

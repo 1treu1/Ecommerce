@@ -1,0 +1,24 @@
+---
+import { enLista, faltantes } from '../lib/tienda';
+const falta = await faltantes();
+---
+
+{
+  falta.length > 0 && (
+    <p id="prueba" class="max-w-none bg-foreground px-margen py-2.5 text-chico text-background">
+      Tienda de prueba. Falta poner {enLista(falta)}.
+    </p>
+  )
+}
+
+<style is:global>
+  /* Lo que ocupa la franja, para que la primera pantalla siga cabiendo entera. */
+  :root:has(#prueba) {
+    --aviso: 4rem;
+  }
+  @media (min-width: 64rem) {
+    :root:has(#prueba) {
+      --aviso: 2.6rem;
+    }
+  }
+</style>

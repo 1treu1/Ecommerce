@@ -1,0 +1,85 @@
+---
+import Texto from '../layouts/Texto.astro';
+import { faltantes, vendedor } from '../lib/tienda';
+import { negocio } from '../negocio';
+
+const prueba = (await faltantes()).length > 0;
+---
+
+<Texto titulo="Peticiones, quejas y reclamos" resumen="Te damos un número con fecha y hora, y te respondemos en máximo 15 días hábiles.">
+  <form class="flex flex-col gap-5" data-reclamo data-whatsapp={negocio.whatsapp} data-prueba={String(prueba)}>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="tipo">¿Qué es?</label>
+      <select class="campo-texto" id="tipo" name="tipo">
+        <option>Petición</option>
+        <option>Queja</option>
+        <option>Reclamo</option>
+      </select>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="nombre">Nombre y apellido</label>
+      <input class="campo-texto" id="nombre" name="nombre" required minlength="3" autocomplete="name" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="pedido">Número del pedido (si lo tienes)</label>
+      <input class="campo-texto" id="pedido" name="pedido" autocomplete="off" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="caso">Cuéntanos qué pasó</label>
+      <textarea class="campo-texto" id="caso" name="caso" rows="5" required minlength="10"></textarea>
+    </div>
+    <button class="boton">Radicar</button>
+  </form>
+
+  <div class="hidden flex-col gap-4" data-radicado tabindex="-1">
+    <h2 class="!pt-0">Tu radicado es <span data-numero></span></h2>
+    <p>Fecha: <span data-fecha></span></p>
+    <p>
+      {prueba ? 'La tienda está en modo de prueba, así que no se envió.' : 'Se abrió WhatsApp con el mensaje escrito: dale enviar. Guarda el número; con él te decimos en qué va tu caso.'}
+    </p>
+    <p class="bg-card p-5 whitespace-pre-wrap" data-texto></p>
+    {!prueba && <a class="boton self-start !no-underline" data-abrir target="_blank" rel="noopener">Abrir WhatsApp</a>}
+  </div>
+
+  <h2>También puedes</h2>
+  <p>
+    Escribirnos al correo {vendedor.correo}, o acudir a la <a href="https://www.sic.gov.co/" rel="noopener">Superintendencia de Industria y Comercio</a>.
+  </p>
+</Texto>
+
+<script>
+  import { hoyEnColombia } from '../lib/fechas';
+  import { enlaceWhatsApp, numeroDePedido } from '../lib/pedido';
+
+  const formulario = document.querySelector<HTMLFormElement>('[data-reclamo]')!;
+  const respuesta = document.querySelector<HTMLElement>('[data-radicado]')!;
+
+  formulario.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(formulario);
+    const numero = 'R' + numeroDePedido(hoyEnColombia());
+    const fecha = new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' });
+    const pedido = String(d.get('pedido')).trim();
+    const texto = [
+      `${d.get('tipo')} con radicado ${numero}`,
+      `Fecha: ${fecha}`,
+      `Nombre: ${d.get('nombre')}`,
+      ...(pedido ? [`Pedido: ${pedido}`] : []),
+      '',
+      String(d.get('caso')).trim(),
+    ].join('\n');
+
+    respuesta.querySelector('[data-numero]')!.textContent = numero;
+    respuesta.querySelector('[data-fecha]')!.textContent = fecha;
+    respuesta.querySelector('[data-texto]')!.textContent = texto;
+    if (formulario.dataset.prueba !== 'true') {
+      const enlace = enlaceWhatsApp(formulario.dataset.whatsapp!, texto);
+      respuesta.querySelector<HTMLAnchorElement>('[data-abrir]')!.href = enlace;
+      window.open(enlace, '_blank', 'noopener');
+    }
+    formulario.hidden = true;
+    formulario.classList.replace('flex', 'hidden');
+    respuesta.classList.replace('hidden', 'flex');
+    respuesta.focus();
+  });
+</script>

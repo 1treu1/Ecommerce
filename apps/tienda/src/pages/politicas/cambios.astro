@@ -1,0 +1,30 @@
+---
+import Texto from '../../layouts/Texto.astro';
+import { vendedor } from '../../lib/tienda';
+---
+
+<Texto titulo="Cambios y garantía" resumen="Qué puedes hacer si te arrepientes, si llega dañado o si algo sale mal.">
+  <h2>Si te arrepientes</h2>
+  <p>Tienes 5 días hábiles, contados desde que recibes el producto, para devolverlo sin dar explicaciones. Es tu derecho de retracto (artículo 47 de la Ley 1480 de 2011).</p>
+  <ol>
+    <li>Nos escribes al WhatsApp {vendedor.whatsapp} o al correo {vendedor.correo} y nos dices que quieres devolverlo.</li>
+    <li>Nos mandas el producto como lo recibiste. El envío de regreso lo pagas tú.</li>
+    <li>Te devolvemos todo lo que pagaste, sin descuentos, en máximo 15 días calendario.</li>
+  </ol>
+  <p>La ley no permite devolver así productos de uso personal, hechos a tu medida o que se dañan rápido.</p>
+
+  <h2>Si llega dañado o no es lo que pediste</h2>
+  <p>Mándanos una foto por WhatsApp. Lo cambiamos o te devolvemos la plata, y el envío lo pagamos nosotros.</p>
+
+  <h2>Si se daña después</h2>
+  <p>Los productos tienen garantía de un año, salvo que en su página diga otra cosa. Primero lo arreglamos sin cobrarte. Si no tiene arreglo o vuelve a fallar, tú escoges: otro arreglo, uno nuevo o tu plata.</p>
+  <p>La garantía no cubre golpes, mal uso ni el desgaste normal.</p>
+
+  <h2>Si pagaste por internet</h2>
+  <p>Puedes pedir que se reverse el pago si fue un fraude, si el producto no llegó, si llegó otra cosa o si llegó defectuoso. Avísanos a nosotros y a tu banco dentro de los 5 días hábiles siguientes a que te enteres (artículo 51 de la Ley 1480 de 2011).</p>
+
+  <h2>Si no quedas conforme</h2>
+  <p>
+    Puedes <a href="/reclamos/">radicar un reclamo</a>: queda con número, fecha y hora. También puedes acudir a la <a href="https://www.sic.gov.co/" rel="noopener">Superintendencia de Industria y Comercio</a>.
+  </p>
+</Texto>

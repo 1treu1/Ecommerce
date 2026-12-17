@@ -1,0 +1,25 @@
+---
+// Páginas de solo texto: políticas y reclamos.
+import Base from './Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import { negocio } from '../negocio';
+
+interface Props {
+  titulo: string;
+  resumen: string;
+}
+const { titulo, resumen } = Astro.props;
+---
+
+<Base titulo={`${titulo} · ${negocio.nombre}`} descripcion={resumen}>
+  <Encabezado class="pt-3" />
+  <main id="contenido" class="grid gap-x-6 gap-y-10 px-margen pt-[clamp(2.5rem,7vh,5rem)] lg:grid-cols-12">
+    <header class="lg:sticky lg:top-12 lg:col-span-5 lg:self-start">
+      <h1 class="text-titulo">{titulo}</h1>
+      <p class="max-w-[32ch] pt-4 text-guia leading-snug">{resumen}</p>
+    </header>
+    <div class="prosa lg:col-span-6 lg:col-start-7"><slot /></div>
+  </main>
+  <Pie />
+</Base>

@@ -1,0 +1,46 @@
+---
+import Texto from '../../layouts/Texto.astro';
+import { vendedor } from '../../lib/tienda';
+import { negocio } from '../../negocio';
+
+const { googleTagManager, cloudflare } = negocio.medicion;
+const mide = googleTagManager
+  ? 'Usamos herramientas que cuentan las visitas y miden los anuncios.'
+  : cloudflare
+    ? 'Contamos las visitas sin usar cookies y sin saber quién eres.'
+    : 'No usamos herramientas que sigan lo que haces.';
+---
+
+<Texto titulo="Datos personales" resumen="Qué datos te pedimos, para qué los usamos y cómo los borras.">
+  <h2>Quién responde por tus datos</h2>
+  <p>{vendedor.nombre}, NIT {vendedor.nit}, en {vendedor.direccion}, {vendedor.ciudad}. Correo: {vendedor.correo}. WhatsApp: {vendedor.whatsapp}.</p>
+
+  <h2>Qué datos te pedimos</h2>
+  <p>Tu nombre, celular, dirección y lo que compras. Si pagas antes, la pasarela recibe los datos de tu tarjeta; nosotros no los vemos.</p>
+
+  <h2>Para qué los usamos</h2>
+  <ul>
+    <li>Entregarte el pedido y avisarte cómo va.</li>
+    <li>Cumplirte la garantía, los cambios y los reclamos.</li>
+    <li>Llevar las cuentas y los impuestos que exige la ley.</li>
+    <li>Mandarte promociones, solo si marcaste que las quieres.</li>
+  </ul>
+
+  <h2>Con quién los compartimos</h2>
+  <p>Con el proveedor que despacha y con la transportadora, para que te llegue. Usamos WhatsApp para hablar contigo y Cloudflare para tener la página en línea, y esas empresas pueden guardar información fuera de Colombia. No vendemos tus datos.</p>
+
+  <h2>Qué puedes hacer</h2>
+  <p>La Ley 1581 de 2012 te permite conocer tus datos, corregirlos, pedir la prueba de que nos autorizaste, pedir que los borremos, retirar la autorización y quejarte ante la Superintendencia de Industria y Comercio. Todo es gratis.</p>
+
+  <h2>Cómo lo pides</h2>
+  <p>Escríbenos al correo {vendedor.correo} o <a href="/reclamos/">radica tu petición aquí</a>. Si es una consulta, respondemos en máximo 10 días hábiles. Si es un reclamo, en máximo 15.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Mientras dure la garantía y el tiempo que la ley pide conservar las facturas y los pedidos. Después los borramos.</p>
+
+  <h2>En esta página</h2>
+  <p>Tu carrito se guarda en tu propio celular o computador, no en nuestros sistemas. {mide}</p>
+
+  <h2>Desde cuándo rige</h2>
+  <p>Desde el 9 de diciembre de 2026. Si la cambiamos, lo publicamos aquí.</p>
+</Texto>

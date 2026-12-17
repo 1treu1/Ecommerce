@@ -1,0 +1,277 @@
+@import 'tailwindcss';
+
+/* Los nombres siguen a shadcn/ui: cualquier componente suyo que agregues toma estos colores. */
+:root {
+  --background: #e5e1d8;
+  --foreground: #2a1d17;
+  --card: #f4f0e7;
+  --card-foreground: #2a1d17;
+  --primary: #1c3f94;
+  --primary-foreground: #ffffff;
+  --secondary: #d8d2c5;
+  --secondary-foreground: #2a1d17;
+  --muted: #d8d2c5;
+  --muted-foreground: #5f5046;
+  --accent: #e9ae36;
+  --accent-foreground: #2a1d17;
+  --destructive: #8a2630;
+  --ring: #1c3f94;
+
+  --margen: clamp(1rem, 2.2vw, 2rem);
+  --aire: clamp(5.5rem, 11vw, 10rem);
+  --salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --larga: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --font-sans: var(--fuente);
+  --spacing-margen: var(--margen);
+  --ease-salida: var(--salida);
+}
+
+@theme {
+  --text-*: initial;
+  --text-chico: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-base: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-guia: clamp(1.25rem, 1.12rem + 0.6vw, 1.5625rem);
+  --text-titulo: clamp(2.125rem, 1.65rem + 1.6vw, 3rem);
+  --radius-*: initial;
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+  img,
+  svg {
+    display: block;
+  }
+  button,
+  summary,
+  select,
+  label {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .sobre-azul :focus-visible {
+    outline-color: var(--accent);
+  }
+}
+
+@layer components {
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    transition:
+      transform 140ms var(--salida),
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+  .boton:active {
+    transform: scale(0.97);
+  }
+  .boton:disabled {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .boton-amarillo {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .enlace {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .boton:not(:disabled):hover {
+      background: var(--foreground);
+      color: var(--background);
+    }
+    .boton-amarillo:not(:disabled):hover {
+      background: #ffffff;
+      color: var(--foreground);
+    }
+    .enlace:hover {
+      text-decoration-thickness: 0.14em;
+    }
+  }
+
+  .campo-texto {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: max(1rem, var(--text-base));
+    border-bottom: 2px solid var(--muted-foreground);
+  }
+  .campo-texto[aria-invalid='true'],
+  .campo-texto[data-invalid] {
+    background: #f6dfdc;
+  }
+  .campo-texto::placeholder {
+    color: var(--muted-foreground);
+  }
+}
+
+/* Deja ver el final de la página cuando la barra del carrito está abajo. */
+@media (max-width: 63.99rem) {
+  body:has([data-barra]) {
+    padding-bottom: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Cada parte de una sección llega por su lado. Sin JavaScript: lo mueve el propio desplazamiento. */
+  @supports (animation-timeline: view()) {
+    .sube {
+      animation: sube linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover calc(16% + var(--i, 0) * 3%);
+    }
+    .asienta {
+      overflow: clip;
+    }
+    .asienta > img,
+    .asienta > picture > img {
+      animation: asienta linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+  @keyframes sube {
+    from {
+      opacity: 0;
+      transform: translateY(calc(1.75rem + var(--i, 0) * 0.75rem));
+    }
+  }
+  @keyframes asienta {
+    from {
+      transform: scale(1.1) translateY(-2%);
+    }
+    to {
+      transform: scale(1.02) translateY(2%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Texto corrido: descripciones y políticas. */
+.prosa > * + * {
+  margin-top: 0.9em;
+}
+.prosa > h2:first-child {
+  padding-top: 0;
+}
+.prosa h2 {
+  padding-top: 1.6em;
+  font-size: var(--text-guia);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.prosa ul,
+.prosa ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  max-width: 62ch;
+  padding-left: 1.2em;
+}
+.prosa ul {
+  list-style: disc;
+}
+.prosa ol {
+  list-style: decimal;
+}
+.prosa li::marker {
+  font-variant-numeric: normal;
+}
+.prosa a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.prosa table {
+  border-collapse: separate;
+  border-spacing: 0 0.25rem;
+}
+.prosa th,
+.prosa td {
+  padding: 0.6rem 1rem;
+  background: var(--secondary);
+  text-align: left;
+}

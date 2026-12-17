@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { ChevronDown } from '@lucide/astro';
+import torres from '../../assets/fotos/torres-del-parque.jpg';
+import arboles from '../../assets/fotos/torres-y-arboles.jpg';
+import { negocio } from '../../negocio';
+import { escribirnos } from '../../lib/tienda';
+
+const dias = Object.entries(negocio.entrega);
+const grandes = dias.filter(([c]) => c !== 'Otra ciudad').flatMap(([, d]) => d);
+const lejos = Math.max(...dias.flatMap(([, d]) => d));
+
+const preguntas = [
+  ['¿Tengo que pagar algo para pedir?', 'No. Haces el pedido, lo confirmamos por WhatsApp y pagas en efectivo cuando te llega. Si prefieres pagar antes, te mandamos cómo.'],
+  ['¿Y si no es lo que esperaba?', 'Tienes 5 días hábiles desde que lo recibes para devolverlo sin usar. Te devolvemos toda la plata en máximo 15 días. El envío de regreso va por tu cuenta.'],
+  ['¿Y si llega dañado?', 'Nos mandas una foto y lo arreglamos, lo cambiamos o te devolvemos la plata. En ese caso el envío lo pagamos nosotros.'],
+  ['¿Puedo abrir la caja antes de pagar?', 'Casi siempre la transportadora pide el pago primero. Por eso confirmamos contigo el producto y el precio antes de enviarlo.'],
+  ['¿A dónde llevan?', `A casi todo el país. A las ciudades grandes llega en ${Math.min(...grandes)} a ${Math.max(...grandes)} días hábiles, y a los demás municipios en máximo ${lejos}.`],
+  ['¿Quién me vende?', 'Los datos del vendedor están al final de la página. Si algo sale mal, puedes reclamarnos por aquí o ante la Superintendencia de Industria y Comercio.'],
+];
+---
+
+<section id="preguntas" class="ancho grid gap-x-6 px-margen lg:grid-cols-12">
+  <div class="order-2 flex flex-col gap-10 py-16 lg:order-1 lg:col-span-5 lg:py-(--aire)">
+    <div>
+      <h2 class="sube text-titulo">Antes de pedir</h2>
+      <p class="sube pt-4 text-guia leading-snug" style="--i:1">Lo que todos preguntan, sin letra pequeña.</p>
+    </div>
+    <div class="flex flex-col gap-2">
+      {
+        preguntas.map(([pregunta, respuesta], i) => (
+          <details class="sube group/p" style={`--i:${i % 3}`} name="preguntas" open={i === 0}>
+            <summary class="flex list-none items-start justify-between gap-6 py-3 text-guia leading-tight font-semibold [&::-webkit-details-marker]:hidden">
+              {pregunta}
+              <ChevronDown size={26} stroke-width={2.25} class="mt-0.5 shrink-0 transition-transform duration-240 ease-salida group-open/p:rotate-180" aria-hidden="true" />
+            </summary>
+            <p class="max-w-[52ch] pb-4">{respuesta}</p>
+          </details>
+        ))
+      }
+    </div>
+    <p>
+      <a class="enlace" href={escribirnos('Hola, tengo una pregunta.')}>Hacer otra pregunta por WhatsApp</a>
+    </p>
+  </div>
+
+  <div class="relative order-1 max-lg:-mx-margen lg:order-2 lg:col-span-6 lg:col-start-7 lg:pb-20">
+    <figure class="asienta h-full">
+      <Image src={torres} alt="Fachada curva de ladrillo de las Torres del Parque, en Bogotá" widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 50vw, 100vw" width={1400} loading="lazy" class="size-full object-cover max-lg:aspect-[4/5]" />
+    </figure>
+    <figure class="absolute right-4 -bottom-8 w-[38%] overflow-clip lg:right-auto lg:bottom-10 lg:-left-10 lg:w-1/3">
+      <Image src={arboles} alt="Las Torres del Parque entre los árboles" widths={[400, 800]} sizes="20vw" width={800} loading="lazy" class="aspect-square w-full object-cover object-[50%_30%]" />
+    </figure>
+  </div>
+</section>

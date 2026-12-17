@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import { negocio } from '../negocio';
+---
+
+<Base titulo={`No encontramos esa página · ${negocio.nombre}`} indexar={false}>
+  <Encabezado class="pt-3" />
+  <main id="contenido" class="flex min-h-[60svh] flex-col items-start justify-center gap-6 px-margen">
+    <h1 class="text-titulo">Aquí no hay nada</h1>
+    <p class="text-guia">Esa página no existe o la cambiamos de cuarto.</p>
+    <a class="boton" href="/">Volver a la casa</a>
+  </main>
+  <Pie />
+</Base>

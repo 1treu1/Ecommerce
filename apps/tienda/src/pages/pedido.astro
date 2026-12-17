@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import HacerPedido from '../components/islas/HacerPedido.tsx';
+import { faltantes } from '../lib/tienda';
+import { negocio } from '../negocio';
+
+const prueba = (await faltantes()).length > 0;
+---
+
+<Base titulo={`Tu pedido · ${negocio.nombre}`} indexar={false}>
+  <Encabezado class="pt-3" />
+  <main id="contenido" class="min-h-[70svh] px-margen pt-[clamp(2rem,6vh,4.5rem)]">
+    <HacerPedido client:only="react" negocio={negocio.nombre} whatsapp={negocio.whatsapp} envio={negocio.envio} prueba={prueba}>
+      <p slot="fallback" class="text-guia">Un momento, estamos trayendo tu carrito.</p>
+    </HacerPedido>
+    <noscript>
+      <p class="text-guia">Para hacer el pedido aquí necesitas JavaScript. También puedes pedirnos por WhatsApp.</p>
+    </noscript>
+  </main>
+  <Pie />
+</Base>
