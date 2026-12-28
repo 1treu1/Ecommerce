@@ -1,0 +1,133 @@
+---
+// Qué guarda la tienda en el navegador. Se arma con la ficha: los nombres llevan el slug de la tienda, y cada fila
+// sale solo si su módulo está encendido. Si se agrega una herramienta que ponga cookies que no son necesarias, hay que
+// pedir permiso antes de cargarla (el aviso de los anuncios). `npm run cookies` revisa que la parte pública no ponga ninguna.
+import Texto from '../../layouts/Texto.astro';
+import { loQueVende } from '../../modulos/catalogo/astro';
+import { negocio } from '../../negocio';
+
+const { alcohol } = await loQueVende();
+const anuncios = negocio.modulos.anuncios && !!negocio.medicion.googleTagManager;
+const { cloudflare } = negocio.medicion;
+const propia = negocio.modulos.medicion;
+const { slug } = negocio;
+---
+
+<Texto
+  titulo="Cookies"
+  resumen={anuncios
+    ? 'Las cookies de los anuncios solo se cargan si las aceptas. Esto es lo que guarda la tienda en tu navegador, y por qué.'
+    : 'Esta tienda no usa cookies para seguirte. Esto es lo poco que guarda en tu navegador, y por qué.'}
+  documento="cookies"
+>
+  <h2>En corto</h2>
+  <p>
+    {
+      anuncios
+        ? 'Cuando compras aquí no te ponemos cookies de seguimiento sin tu permiso. Las de los anuncios (Google y Meta) solo se cargan si las aceptas en el aviso, y puedes rechazarlas con un botón del mismo tamaño.'
+        : 'Cuando compras aquí no te ponemos cookies de publicidad ni de seguimiento, ni de nosotros ni de otras empresas. Por eso no te mostramos un aviso para aceptarlas: no hay nada que aceptar.'
+    }
+  </p>
+  {
+    anuncios && (
+      <p>
+        Puedes cambiar lo que decidiste cuando quieras:{' '}
+        <button type="button" class="enlace" data-cambiar-cookies>
+          volver a elegir
+        </button>
+        . Si ya las habías aceptado, las cookies que se guardaron se borran desde la configuración de tu navegador.
+      </p>
+    )
+  }
+
+  <h2>Lo que sí guarda tu navegador</h2>
+  <p>Son datos que se quedan en tu celular o computador (no en nuestros sistemas) y sirven para que la tienda funcione:</p>
+  <table>
+    <thead>
+      <tr><th scope="col">Nombre</th><th scope="col">Para qué</th><th scope="col">Cuánto dura</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>{slug}-carrito</code></td><td>Lo que pusiste en el carrito.</td><td>Hasta que hagas el pedido o lo vacíes.</td></tr>
+      <tr
+        ><td><code>{slug}-destino</code></td><td>El municipio que elegiste, para calcular el envío.</td><td
+          >Hasta que lo cambies o borres los datos del navegador.</td
+        ></tr
+      >
+      {
+        alcohol && (
+          <tr>
+            <td>
+              <code>{slug}-mayor</code>
+            </td>
+            <td>Que confirmaste tener 18 años o más, para no preguntártelo en cada producto con alcohol.</td>
+            <td>Igual.</td>
+          </tr>
+        )
+      }
+      {
+        anuncios && (
+          <tr>
+            <td>
+              <code>{slug}-anuncios</code>
+            </td>
+            <td>Si aceptaste o rechazaste las cookies de los anuncios.</td>
+            <td>Hasta que lo cambies.</td>
+          </tr>
+        )
+      }
+      {
+        propia && (
+          <tr>
+            <>
+              <td>
+                <code>sesion</code> (de la pestaña)
+              </td>
+              <td>Un número al azar para contar una visita como una sola mientras la pestaña está abierta. No dice quién eres.</td>
+              <td>Se borra al cerrar la pestaña.</td>
+            </>
+          </tr>
+        )
+      }
+      {
+        propia && (
+          <tr>
+            <>
+              <td>
+                <code>no-medir</code>
+              </td>
+              <td>Solo si pediste que no midamos tus visitas.</td>
+              <td>Hasta que lo cambies.</td>
+            </>
+          </tr>
+        )
+      }
+    </tbody>
+  </table>
+  <p>
+    Los puedes borrar cuando quieras desde la configuración de tu navegador («borrar datos de sitios»). La tienda sigue funcionando; solo se vacía el carrito.
+  </p>
+
+  {
+    (propia || cloudflare || anuncios) && (
+      <>
+        <h2>Cómo contamos las visitas</h2>
+        <p>
+          {propia && 'Con una medición propia, sin cookies y sin guardar tu dirección IP. Te contamos qué se guarda en la '}
+          {propia && <a href="/politicas/datos/#visitas">política de datos</a>}
+          {propia && '. '}
+          {cloudflare && `Cloudflare, donde está la página, ${propia ? 'también cuenta' : 'cuenta las'} visitas sin cookies. `}
+          {anuncios ? 'Además usamos Google Tag Manager, que sí puede poner cookies: solo se carga si lo aceptas.' : ''}
+        </p>
+      </>
+    )
+  }
+
+  <h2>El panel del equipo</h2>
+  <p>
+    Las personas del equipo que entran al panel (en /admin) reciben una cookie de sesión para seguir adentro, que se borra al salir o a las 12 horas. Los
+    clientes nunca la reciben.
+  </p>
+
+  <h2>Si esto cambia</h2>
+  <p>Si un día agregamos una herramienta que use cookies que no sean necesarias, te pediremos permiso antes y lo contaremos aquí.</p>
+</Texto>

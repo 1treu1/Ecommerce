@@ -1,0 +1,103 @@
+---
+// Las versiones de las políticas (Ley 1480, art. 50 lit. d: condiciones que se puedan consultar antes y después
+// de comprar). Las vigentes son las páginas de /politicas/; las demás son las que la tienda guardó en
+// textos_legales: cada versión publicada (el servidor la archiva cada noche) y cada una que alguien aceptó al pedir.
+// Se leen de /api/versiones (src/modulos/legal/servidor).
+import Texto from '../../layouts/Texto.astro';
+
+const VIGENTES = [
+  ['Términos y condiciones', '/politicas/terminos/'],
+  ['Política de datos personales', '/politicas/datos/'],
+  ['Cambios, devoluciones y retracto', '/politicas/cambios/'],
+  ['Envíos', '/politicas/envios/'],
+  ['Cookies', '/politicas/cookies/'],
+];
+---
+
+<Texto titulo="Versiones anteriores" resumen="El texto exacto de cada versión de nuestras políticas, también de las que ya cambiaron." indexar={false}>
+  <h2>Las vigentes</h2>
+  <ul>
+    {
+      VIGENTES.map(([nombre, ruta]) => (
+        <li>
+          <a href={ruta}>{nombre}</a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Todas las versiones guardadas</h2>
+  <p>
+    La tienda guarda el texto exacto de cada versión publicada de sus políticas, y el de la que aceptó cada persona al pedir, con una huella que permite
+    comprobar que no cambió. Aquí están todas, también las anteriores.
+  </p>
+  <p data-cargando>Cargando las versiones…</p>
+  <ul data-versiones hidden></ul>
+  <article data-texto hidden tabindex="-1" aria-live="polite">
+    <h3 data-titulo></h3>
+    <p class="text-chico break-all" data-huella></p>
+    <div class="bg-card p-5 whitespace-pre-wrap" data-cuerpo></div>
+  </article>
+  <noscript><p>Para ver las versiones guardadas necesitas JavaScript. También puedes pedírnoslas por WhatsApp.</p></noscript>
+</Texto>
+
+<script>
+  interface Version {
+    huella: string;
+    documento: string;
+    version: string;
+    visto: number;
+  }
+  const NOMBRES: Record<string, string> = {
+    terminos: 'Términos y condiciones',
+    datos: 'Política de datos personales',
+    cambios: 'Cambios, devoluciones y retracto',
+    envios: 'Envíos',
+    cookies: 'Cookies',
+  };
+  const cargando = document.querySelector<HTMLElement>('[data-cargando]')!;
+  const lista = document.querySelector<HTMLUListElement>('[data-versiones]')!;
+  const caja = document.querySelector<HTMLElement>('[data-texto]')!;
+
+  const mostrar = async (v: Version) => {
+    caja.hidden = false;
+    caja.querySelector('[data-titulo]')!.textContent = `${NOMBRES[v.documento] ?? v.documento}, versión del ${v.version}`;
+    caja.querySelector('[data-huella]')!.textContent = `Huella SHA-256: ${v.huella}`;
+    const cuerpo = caja.querySelector<HTMLElement>('[data-cuerpo]')!;
+    cuerpo.textContent = 'Cargando el texto…';
+    try {
+      const r = await fetch(`/api/versiones?h=${v.huella}`);
+      if (!r.ok) throw new Error();
+      cuerpo.textContent = (await r.json()).texto;
+    } catch {
+      cuerpo.textContent = 'No pudimos traer este texto. Intenta otra vez en un rato.';
+    }
+    history.replaceState(null, '', `#${v.huella}`);
+    caja.focus();
+  };
+
+  fetch('/api/versiones')
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then(({ versiones }: { versiones: Version[] }) => {
+      if (!versiones.length) {
+        cargando.textContent = 'Todavía no hay versiones anteriores guardadas: las vigentes son las de arriba.';
+        return;
+      }
+      cargando.hidden = true;
+      lista.hidden = false;
+      for (const v of versiones) {
+        const li = document.createElement('li');
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'enlace text-left';
+        boton.textContent = `${NOMBRES[v.documento] ?? v.documento}, versión del ${v.version}`;
+        boton.addEventListener('click', () => mostrar(v));
+        const guardada = new Date(v.visto).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long' });
+        li.append(boton, ` (guardada el ${guardada}; huella ${v.huella.slice(0, 10)}…)`);
+        lista.append(li);
+      }
+      const pedida = versiones.find((v) => v.huella === location.hash.slice(1));
+      if (pedida) mostrar(pedida);
+    })
+    .catch(() => (cargando.textContent = 'No pudimos traer las versiones. Intenta otra vez en un rato.'));
+</script>

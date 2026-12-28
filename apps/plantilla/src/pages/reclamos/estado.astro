@@ -1,0 +1,74 @@
+---
+// En qué va una petición, queja, reclamo o solicitud de datos (Ley 1480, art. 50 lit. g). Se llega con el
+// enlace que da /reclamos/ al radicar. El radicado y el código van después de #, así que no quedan en los
+// registros de ningún servidor: se mandan en el cuerpo de un POST. No se indexa.
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import Pie from '../../components/Pie.astro';
+import { tituloDe } from '../../modulos/seo';
+---
+
+<Base titulo={tituloDe('En qué va tu caso')} indexar={false}>
+  <Encabezado />
+  <main id="contenido" class="min-h-[70svh] px-margen pt-[clamp(2rem,6vh,4.5rem)] pb-16">
+    <div class="mx-auto flex max-w-[44rem] flex-col gap-5">
+      <h1 class="text-titulo">En qué va tu caso</h1>
+      <p class="text-guia" data-mensaje role="status">Buscando tu radicado…</p>
+      <dl class="hidden gap-x-6 gap-y-1 bg-card p-5 sm:grid-cols-[auto_1fr] sm:gap-y-2 [&_dd]:pb-2 sm:[&_dd]:pb-0" data-caso>
+        <dt class="font-semibold">Radicado</dt>
+        <dd data-campo="radicado"></dd>
+        <dt class="font-semibold">Tipo</dt>
+        <dd data-campo="tipo"></dd>
+        <dt class="font-semibold">Lo recibimos</dt>
+        <dd data-campo="t"></dd>
+        <dt class="font-semibold">Estado</dt>
+        <dd data-campo="estado"></dd>
+        <dt class="font-semibold">Respondemos a más tardar</dt>
+        <dd data-campo="vence"></dd>
+      </dl>
+      <ol class="hidden flex-col gap-1" data-historial aria-label="Lo que ha pasado"></ol>
+      <p class="text-chico">
+        La respuesta te llega por WhatsApp o al correo que dejaste. ¿Tienes algo más que contarnos? <a class="enlace" href="/reclamos/">Radica otro caso</a> o escríbenos
+        por WhatsApp con tu radicado.
+      </p>
+      <noscript><p>Para ver tu caso aquí necesitas JavaScript. También puedes preguntarnos por WhatsApp con tu radicado.</p></noscript>
+    </div>
+  </main>
+  <Pie />
+</Base>
+
+<script>
+  const mensaje = document.querySelector<HTMLElement>('[data-mensaje]')!;
+  const caso = document.querySelector<HTMLElement>('[data-caso]')!;
+  const historial = document.querySelector<HTMLOListElement>('[data-historial]')!;
+  const fechaHora = (t: number) => new Date(t).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' });
+  const fecha = (dia: string) => new Date(dia + 'T12:00:00Z').toLocaleDateString('es-CO', { timeZone: 'UTC', dateStyle: 'long' });
+  const poner = (campo: string, texto: string) => (caso.querySelector(`[data-campo="${campo}"]`)!.textContent = texto);
+
+  const datos = new URLSearchParams(location.hash.slice(1));
+  const r = datos.get('r') ?? '';
+  const c = datos.get('c') ?? '';
+  if (!r || !c) {
+    mensaje.textContent = 'Abre el enlace que te dimos al radicar. Si no lo tienes, pregúntanos por WhatsApp con tu radicado.';
+  } else {
+    fetch('/api/solicitudes/estado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r, c }) })
+      .then(async (res) => {
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error ?? 'No pudimos buscar tu caso. Intenta otra vez en un rato.');
+        mensaje.textContent = j.estado === 'respondida' ? 'Ya te respondimos.' : 'Estamos atendiendo tu caso.';
+        poner('radicado', j.radicado);
+        poner('tipo', j.tipo);
+        poner('t', fechaHora(j.t));
+        poner('estado', j.estadoNombre + (j.respondida ? ` (${fechaHora(j.respondida)})` : ''));
+        poner('vence', fecha(j.vence));
+        caso.classList.replace('hidden', 'grid');
+        for (const h of j.historial as { t: number; estado: string }[]) {
+          const li = document.createElement('li');
+          li.textContent = `${fechaHora(h.t)}: ${h.estado}`;
+          historial.append(li);
+        }
+        if (j.historial.length) historial.classList.replace('hidden', 'flex');
+      })
+      .catch((e) => (mensaje.textContent = e.message));
+  }
+</script>

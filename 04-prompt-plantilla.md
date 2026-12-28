@@ -9,6 +9,7 @@
 | 16-dic | La arquitectura por módulos, los tres estados de una tienda, la apertura a Google, los permisos sanitarios, los videos, lo que el usuario corrigió del diseño, lo que hay que pedirle al cliente desde el primer día y las trampas al trabajar |
 | 16-dic | La ronda 006: el servidor también por módulos y por capas, las buenas prácticas como reglas que una prueba vigila, y el método para mover código sin romper nada |
 | 16-dic | **Fases 0 y 1 hechas:** [inventario](specs/003-plantilla/inventario.md) y [spec](specs/003-plantilla/spec.md). El usuario las aprobó con dos decisiones: el pedido mínimo era especial de camucamu y no va en la plantilla, y un producto sin su permiso se puede pedir, pero no sale en Google |
+| 17-dic | **Fases 2 a 6 hechas:** [plan](specs/003-plantilla/plan.md) y [tareas](specs/003-plantilla/tasks.md); el núcleo en `apps/plantilla`, con la tienda de muestra, los arreglos, la ficha validada, los estados, los permisos y las políticas; las piezas del diseño con su revisor, el aviso de cookies de los anuncios, todo apagado sin rastro y las capturas. Pruebas en verde, sin commit y sin publicar |
 
 ## Contexto
 

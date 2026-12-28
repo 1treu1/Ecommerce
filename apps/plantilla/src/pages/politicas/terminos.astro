@@ -1,0 +1,104 @@
+---
+// Términos y condiciones (Ley 1480 de 2011 y Ley 527 de 1999). Se aceptan con su propia casilla al pedir
+// (src/modulos/legal/casillas.ts) y el Worker guarda el texto exacto de esta versión con cada pedido. Se arma con la
+// ficha: quién vende, cómo se paga, si hay alcohol o frío. No es asesoría jurídica: cada tienda la hace revisar por un abogado.
+import Texto from '../../layouts/Texto.astro';
+import { creditos } from '../../data/creditos';
+import { leyendasAlcohol, loQueVende, vendedor } from '../../modulos/catalogo/astro';
+import { mediosDePago, pago } from '../../modulos/pedidos';
+import { negocio } from '../../negocio';
+
+const { alcohol, congelado } = await loQueVende();
+const estados = ['recibido', 'confirmado', ...(pago.pagaAntes ? ['pagado'] : []), 'en preparación', 'enviado y entregado (o cancelado)'];
+---
+
+<Texto titulo="Términos y condiciones" resumen="Las reglas de comprar aquí, en palabras sencillas." documento="terminos">
+  <h2>Quién vende</h2>
+  <p>
+    {vendedor.nombre}, NIT {vendedor.nit}, {vendedor.tipoEnPalabras}, con el nombre de {negocio.nombre}. {vendedor.direccion}, {vendedor.ciudad}. Correo: {
+      vendedor.correo
+    }. WhatsApp: {vendedor.whatsapp}.
+  </p>
+
+  <h2>Cómo se hace un pedido</h2>
+  <ol>
+    <li>
+      Escoges los productos, tu municipio y la forma de envío, y llenas tus datos. Antes de pedir ves el resumen con el envío estimado y puedes corregirlo.
+    </li>
+    <li>Aceptas estos términos y autorizas el uso de tus datos, cada cosa en su casilla.</li>
+    <li>
+      El pedido queda guardado en la tienda con un número y se abre en tu WhatsApp para que lo envíes. Te mostramos el resumen, que puedes imprimir o guardar en
+      PDF, y un enlace para ver cómo va.
+    </li>
+    <li>A más tardar el día calendario siguiente te respondemos por WhatsApp con el precio total, cómo pagas y cuándo sale.</li>
+  </ol>
+  <p>La compra queda en firme cuando la confirmamos contigo. Hasta que el pedido salga, puedes cancelarlo sin costo.</p>
+
+  <h2>Cómo va tu pedido</h2>
+  <p>
+    A más tardar el día siguiente a tu pedido te confirmamos por WhatsApp que lo recibimos, con el tiempo de entrega, el precio exacto, el envío y la forma de
+    pago. En el enlace que te damos al pedir ves su estado: {estados.join(', ')}. Cuando sale, te damos la empresa de transporte y el número de guía. Si nos
+    pides copia de las condiciones de tu pedido, te la mandamos en máximo 3 días.
+  </p>
+
+  <h2>Precios y pago</h2>
+  <p>
+    Están en pesos colombianos e incluyen impuestos. El envío se cobra aparte, según tu municipio y el peso, y es estimado hasta que lo confirmamos. El precio
+    de los productos que ves al pedir es el que pagas por ese pedido, aunque después cambie; el del envío queda fijo cuando te lo confirmamos. Si un precio está
+    mal escrito, te avisamos antes de confirmar y decides si sigues.
+  </p>
+  <p>
+    Hoy no pagas nada en la página. {pago.enLosTerminos} Medios de pago: {mediosDePago}. Nunca te pediremos claves ni datos de tarjetas. Si pagas con tarjeta,
+    PSE u otro medio electrónico, tienes derecho a pedir la reversión del pago (lo explicamos en <a href="/politicas/cambios/">Cambios</a>).
+  </p>
+
+  <h2>Entrega</h2>
+  <p>
+    Te decimos la forma y el tiempo estimado antes de pedir; los detalles están en <a href="/politicas/envios/">Envíos</a>. Te entregamos en el plazo que te
+    confirmamos o, si no acordamos plazo, en máximo 30 días calendario. Si no se cumple, puedes cancelar y te devolvemos todo en máximo 15 días calendario.
+    {congelado && negocio.frio && ' Lo congelado solo viaja por las rutas que llegan antes de que se descongele.'}
+  </p>
+
+  <h2>Si se agota</h2>
+  <p>
+    Si algo se agota, te avisamos de inmediato y, si ya habías pagado, te devolvemos todo en máximo 15 días calendario, por el medio de pago que prefieras.
+  </p>
+
+  <h2>Retracto, cambios y garantía</h2>
+  <p>Están explicados en <a href="/politicas/cambios/">Cambios, devoluciones y retracto</a>.</p>
+
+  <h2>Quién puede comprar</h2>
+  <p>
+    Mayores de edad.{
+      alcohol && ' Lo que lleva alcohol solo se vende a mayores de 18 años: te pedimos confirmarlo antes de agregarlo y, si hay duda, la cédula antes de despachar.'
+    }
+  </p>
+  {alcohol && <p><strong>{leyendasAlcohol.join(' ')}</strong></p>}
+
+  <h2>Fotos y textos</h2>
+  <p>
+    Las fotos de los productos son de referencia y no están a escala: el contenido de cada presentación es el que dice su etiqueta.{
+      creditos.length > 0 && ' Algunas fotos son de otras personas, con licencia abierta, y llevan su crédito al pie de la página.'
+    } No las uses sin permiso.
+  </p>
+
+  <h2>Tus datos</h2>
+  <p>
+    Los usamos como dice la <a href="/politicas/datos/">política de datos</a>. Lo que guarda tu navegador está en <a href="/politicas/cookies/">Cookies</a>.
+  </p>
+
+  <h2>Si tenemos un desacuerdo</h2>
+  <p>
+    Primero <a href="/reclamos/">radica tu petición, queja o reclamo</a>: te damos un número, con su fecha y hora, y un enlace para ver en qué va, y te
+    respondemos en máximo 15 días hábiles. Aplican las leyes de Colombia, y la autoridad que te protege es la <a href="https://www.sic.gov.co/" rel="noopener"
+      >Superintendencia de Industria y Comercio</a
+    >.
+  </p>
+
+  <h2>Cambios a estos términos</h2>
+  <p>
+    Puedes imprimir o guardar esta página cuando quieras. Si los cambiamos, publicamos aquí la nueva versión con su fecha, y las anteriores siguen en <a
+      href="/politicas/versiones/">Versiones anteriores</a
+    >. Cada pedido se rige por la versión que aceptaste al hacerlo.
+  </p>
+</Texto>

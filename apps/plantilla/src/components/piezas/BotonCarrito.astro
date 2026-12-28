@@ -1,0 +1,14 @@
+---
+// Pieza «Botón del carrito»: lo abre y dice cuántos llevas. Lleva `data-carrito`, que escucha la isla del carrito, y
+// `data-carrito-cuenta`, donde escribe « (3)». Sin JavaScript lleva a /pedido/. El ícono, si lo hay, va adentro.
+interface Props {
+  class?: string;
+  texto?: string;
+}
+const { class: clase, texto = 'Carrito' } = Astro.props;
+---
+
+<a href="/pedido/" data-carrito class={clase}>
+  <slot />
+  <span>{texto}<span data-carrito-cuenta></span></span>
+</a>

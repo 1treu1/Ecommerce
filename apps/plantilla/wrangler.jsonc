@@ -1,0 +1,46 @@
+{
+  // Publica la carpeta dist en Cloudflare, con el Worker que atiende los pedidos y el panel.
+  // Los nombres salen de slug y dominio en src/negocio.ts. El generador los escribe aquí, y pruebas/mi-cloudflare.test.ts
+  // revisa que digan lo mismo.
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "tienda-de-muestra",
+  // worker/index.ts manda http y www a la dirección segura y sin www, atiende /api/… (cada módulo trae sus rutas) y abre el
+  // panel en /admin; lo demás son los archivos de dist.
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Mientras no haya dominio, la tienda vive en la dirección gratis de Cloudflare (….workers.dev). Con dominio, va aquí:
+  // "routes": [
+  //   { "pattern": "tienda.com", "custom_domain": true },
+  //   { "pattern": "www.tienda.com", "custom_domain": true },
+  // ],
+  "workers_dev": true,
+  "preview_urls": false,
+  // En el computador, wrangler dev llega al Worker como https: si llegara como http, la redirección daría vueltas.
+  "dev": { "upstream_protocol": "https" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Para que la redirección de www también aplique a los archivos. Cada visita cuenta en el plan
+    // gratis de Workers (100.000 al día), de sobra para una tienda pequeña.
+    "run_worker_first": true,
+  },
+  // Los pedidos, las cuentas del panel, las solicitudes, las visitas y el inventario. Plan gratis de D1: 100.000 filas
+  // escritas y 5 millones leídas al día.
+  // Las tablas están en migrations/: npx wrangler d1 migrations apply BASE --remote
+  // Los secretos CLAVE_ADMIN, FIRMA_ADMIN y SELLO los crea el generador (ver README).
+  "d1_databases": [
+    {
+      "binding": "BASE",
+      "database_name": "tienda-de-muestra-datos",
+      // La tienda de muestra no se publica: este número no es de ninguna base.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Las fotos de producto que se suben desde el panel (src/modulos/catalogo/servidor/fotos). Plan gratis de R2: 10 GB.
+  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "tienda-de-muestra-fotos" }],
+  // Todos los días a las 3 de la mañana de Colombia (8:00 UTC) se borra lo que ya no hace falta
+  // guardar: pedidos de prueba, pedidos que nunca se confirmaron, sesiones vencidas (worker/limpieza.ts).
+  "triggers": { "crons": ["0 8 * * *"] },
+}

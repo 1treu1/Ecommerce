@@ -1,0 +1,48 @@
+---
+// Páginas de solo texto: políticas y reclamos.
+import Base from './Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import { comoJson, ldMigas, tituloDe } from '../modulos/seo';
+import versiones from '../data/versiones.json';
+
+interface Props {
+  titulo: string;
+  resumen: string;
+  /** Para las políticas: su nombre. La fecha de su versión está en src/data/versiones.json y la pone `npm run fechar`.
+      El Worker guarda el texto exacto de esa versión con cada consentimiento (src/modulos/legal/documento.ts). */
+  documento?: string;
+  /** false = no sale en Google (las versiones anteriores repiten lo que dicen las vigentes). */
+  indexar?: boolean;
+}
+const { titulo, resumen, documento, indexar = true } = Astro.props;
+const fecha = documento ? (versiones as Record<string, { fecha: string } | undefined>)[documento]?.fecha : undefined;
+/** «16 de diciembre de 2026». Sin fecha todavía, la construcción se detiene y pide `npm run fechar`. */
+const version = documento
+  ? fecha
+    ? new Date(`${fecha}T12:00:00Z`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' })
+    : 'sin fecha todavía'
+  : undefined;
+const migas = ldMigas([
+  { nombre: 'Inicio', ruta: '/' },
+  { nombre: titulo, ruta: Astro.url.pathname },
+]);
+---
+
+<Base titulo={tituloDe(titulo)} descripcion={resumen} indexar={indexar}>
+  {indexar && <script slot="head" type="application/ld+json" set:html={comoJson(migas)} is:inline />}
+  <slot name="head" slot="head" />
+  <Encabezado class="pt-3" />
+  <main id="contenido" class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 px-margen pt-[clamp(2.5rem,7vh,5rem)] lg:grid-cols-12">
+    <header class="lg:sticky lg:top-12 lg:col-span-5 lg:self-start">
+      <h1 class="text-titulo">{titulo}</h1>
+      <p class="max-w-[32ch] pt-4 text-guia leading-snug">{resumen}</p>
+    </header>
+    <div class="prosa lg:col-span-6 lg:col-start-7" data-documento={documento} data-version={version}>
+      {version && <p class="text-chico">Versión vigente desde el {version}.</p>}
+      <slot />
+    </div>
+    {documento && <Fragment set:html="<!--fin-documento-->" />}
+  </main>
+  <Pie />
+</Base>

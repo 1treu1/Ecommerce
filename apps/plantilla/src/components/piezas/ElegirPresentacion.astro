@@ -1,0 +1,12 @@
+---
+// Pieza «Elegir presentación»: el tamaño, cuántos y «Agregar». Es una isla (src/components/islas): lleva
+// `data-producto`, toma el precio de hoy y mide «agregó al carrito». El diseño solo decide dónde va.
+import ElegirPresentacion from '../islas/ElegirPresentacion.tsx';
+import { paraCatalogo, type Producto } from '../../modulos/catalogo/astro';
+
+interface Props {
+  producto: Producto;
+}
+---
+
+<ElegirPresentacion client:load producto={paraCatalogo(Astro.props.producto)} />

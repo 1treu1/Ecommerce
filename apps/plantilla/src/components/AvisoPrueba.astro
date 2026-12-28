@@ -1,0 +1,27 @@
+---
+import { enLista, enPrueba, faltaParaVender } from '../modulos/catalogo/astro';
+// La franja solo sale en prueba (negocio.estado): la tienda se ve entera, pero los pedidos y los reclamos no se envían.
+// Mientras tanto no sale en Google, así que quien la ve es quien la está armando: le dice qué falta para vender.
+const prueba = enPrueba();
+const falta = prueba ? await faltaParaVender() : [];
+---
+
+{
+  prueba && (
+    <p id="prueba" class="max-w-none bg-foreground px-margen py-2.5 text-chico text-background">
+      Tienda de prueba: se ve todo, pero los pedidos no se envían.{falta.length > 0 && ` Para vender falta ${enLista(falta)}.`}
+    </p>
+  )
+}
+
+<style is:global>
+  /* Lo que ocupa la franja, para que la primera pantalla siga cabiendo entera. */
+  :root:has(#prueba) {
+    --aviso: 4rem;
+  }
+  @media (min-width: 64rem) {
+    :root:has(#prueba) {
+      --aviso: 2.6rem;
+    }
+  }
+</style>

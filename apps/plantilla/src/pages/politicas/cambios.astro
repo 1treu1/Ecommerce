@@ -1,0 +1,106 @@
+---
+// Retracto, devoluciones, cambios, garantía y reversión del pago (Ley 1480 de 2011, arts. 7 a 11, 47, 50 y 51, con los
+// cambios de la Ley 2439 de 2024). El retracto se arma producto por producto (`retracto` en src/content/productos; lo
+// congelado, por perecedero, no tiene). No es asesoría jurídica: cada tienda la hace revisar por un abogado.
+import Texto from '../../layouts/Texto.astro';
+import { enLista, loQueVende, vendedor } from '../../modulos/catalogo/astro';
+import { negocio } from '../../negocio';
+
+const { conRetracto, sinRetracto, congelado } = await loQueVende();
+const todos = sinRetracto.length === 0;
+---
+
+<Texto
+  titulo="Cambios, devoluciones y retracto"
+  resumen="Qué puedes hacer si te arrepientes, si llega dañado o si algo sale mal, y en cuánto tiempo te devolvemos la plata."
+  documento="cambios"
+>
+  <h2>Si te arrepientes (retracto)</h2>
+  {
+    conRetracto.length > 0 && (
+      <p>
+        {todos ? 'Con todo lo que vendemos' : <>Con {enLista(conRetracto.map((n) => `«${n}»`))}</>} tienes 5 días hábiles, contados desde que lo recibes, para
+        devolverlo sin dar explicaciones, siempre que esté cerrado y como llegó. Es tu derecho de retracto (artículo 47 de la Ley 1480 de 2011).
+      </p>
+    )
+  }
+  {
+    conRetracto.length > 0 && (
+      <ol>
+        <li>
+          Avísanos dentro de esos 5 días: por WhatsApp al {vendedor.whatsapp}, al correo {vendedor.correo} o <a href="/reclamos/">radicándolo aquí</a> (te damos
+          un número). Ten a mano el número del pedido.
+        </li>
+        <li>Nos mandas el producto cerrado, como lo recibiste. El envío de regreso lo pagas tú.</li>
+        <li>
+          Te devolvemos todo lo que pagaste, sin descuentos ni retenciones, en máximo 15 días calendario, contados desde que nos avisaste, nos diste los datos
+          para devolverte el dinero y nos mandaste el producto (artículo 47 de la Ley 1480, como quedó con la Ley 2439 de 2024).
+        </li>
+      </ol>
+    )
+  }
+  {
+    sinRetracto.length > 0 && (
+      <p>
+        No tienen retracto, porque la ley los excluye (artículo 47 de la Ley 1480):{' '}
+        {enLista(sinRetracto.map((x) => `«${x.nombre}», que ${x.porque}`))}. Si llega mal, mira la sección siguiente.
+      </p>
+    )
+  }
+
+<h2>Si llega dañado, incompleto o no es lo que pediste</h2>
+  <p>
+    Escríbenos por WhatsApp o <a href="/reclamos/">radícalo aquí</a>. Si puedes, mándanos una foto apenas lo recibas: nos ayuda a resolverlo rápido, pero no es
+    una condición. Lo cambiamos o te devolvemos el dinero, como prefieras, y el envío lo pagamos nosotros.{
+      congelado && ' Eso incluye lo congelado que llegue descongelado por una demora del envío.'
+    }
+  </p>
+
+  <h2>Garantía</h2>
+  <p>
+    Todo lo que vendemos debe llegar en buen estado y servir para lo que es durante su garantía o hasta su fecha de vencimiento (garantía legal, artículos 7 a
+    11 de la Ley 1480).{congelado && ' Lo congelado se guarda congelado apenas llega: si se descongela en tu casa, no lo cubre la garantía.'}
+  </p>
+  <p>Si un producto sale malo:</p>
+  <ul>
+    <li>te respondemos por escrito en máximo 15 días hábiles, y si no te damos la razón te decimos por qué y con qué pruebas;</li>
+    <li>si te lo cambiamos, te llega otro en máximo 10 días hábiles desde que nos lo pones a disposición;</li>
+    <li>si prefieres el dinero, te lo devolvemos en máximo 15 días hábiles desde ese mismo momento.</li>
+  </ul>
+  <p class="text-chico">Plazos del Decreto 1074 de 2015 (artículos 2.2.2.32.2.2, 2.2.2.32.2.8 y 2.2.2.32.2.9) y del artículo 58 de la Ley 1480.</p>
+
+  <h2>Si cancelas antes de que salga</h2>
+  <p>
+    Mientras el pedido no haya salido puedes cancelarlo sin costo: desde el enlace para ver cómo va tu pedido («Pedir que lo cancelen») o por WhatsApp. Si ya
+    habías pagado, te devolvemos todo en máximo 15 días calendario.
+  </p>
+
+  <h2>Si se agota, se demora o no podemos enviarlo</h2>
+  <p>
+    Te avisamos de inmediato. Si se agotó, o si no te llega en el plazo que te confirmamos (o en 30 días calendario, si no acordamos plazo), puedes cancelar el
+    pedido y te devolvemos todo en máximo 15 días calendario (artículo 50, literal h, de la Ley 1480).
+  </p>
+
+  <h2>Cómo te devolvemos el dinero</h2>
+  <p>
+    Por el medio de pago que tú prefieras (artículo 5 de la Ley 2439 de 2024): por ejemplo, a la misma cuenta desde la que pagaste o a otra que nos indiques. Te
+    pedimos solo los datos necesarios para hacer la devolución.
+  </p>
+
+  <h2>Si pagaste por un medio electrónico (reversión del pago)</h2>
+  <p>
+    Si pagaste con tarjeta, PSE u otro medio electrónico, puedes pedir que se reverse el pago si fuiste víctima de fraude, si la compra no la hiciste tú, si el
+    producto no llegó, si llegó otra cosa o si llegó defectuoso. Avísanos a nosotros y al banco o entidad con la que pagaste dentro de los 5 días hábiles
+    siguientes a que te enteres (artículo 51 de la Ley 1480 de 2011). Para avisarnos,
+    <a href="/reclamos/">radícalo aquí</a> como «Reversión del pago»: el radicado, con su fecha y hora, es tu constancia.
+  </p>
+
+  <h2>Si no quedas conforme</h2>
+  <p>
+    Puedes <a href="/reclamos/">radicar un reclamo</a>: queda con número, fecha y hora, y te respondemos en máximo 15 días hábiles. También puedes acudir a la <a
+      href="https://www.sic.gov.co/"
+      rel="noopener">Superintendencia de Industria y Comercio</a
+    >.
+  </p>
+  <p class="text-chico">Vende: {vendedor.nombre}, NIT {vendedor.nit}, {vendedor.ciudad}, con el nombre de {negocio.nombre}.</p>
+</Texto>

@@ -1,0 +1,115 @@
+---
+// Un video corto de la tienda, sin sonido y en bucle, como una foto que se mueve.
+// Solo se descarga y se mueve cuando se ve en pantalla; si la persona pidió menos movimiento o ahorro de datos,
+// se queda quieto en su primera imagen hasta que lo pongan a andar. Siempre tiene un botón para pausarlo.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Pause, Play } from '@lucide/astro';
+
+interface Props {
+  /** La URL del video (importado desde src/assets/videos, así sale con huella en el nombre). */
+  src: string;
+  /** La primera imagen del video, para mostrar mientras carga. */
+  cartel: ImageMetadata;
+  /** Qué se ve en el video, para quien no lo ve. */
+  etiqueta: string;
+  /** Ancho del video en píxeles (el alto sale de la proporción del cartel). */
+  ancho?: number;
+}
+const { src, cartel, etiqueta, ancho = 432 } = Astro.props;
+const alto = Math.round((ancho * cartel.height) / cartel.width / 2) * 2;
+const imagen = await getImage({ src: cartel, format: 'webp', width: ancho, quality: 60 });
+---
+
+<div class="video" data-video>
+  <video src={src} poster={imagen.src} width={ancho} height={alto} muted loop playsinline preload="none" disablepictureinpicture aria-label={etiqueta}></video>
+  <button type="button" class="boton-video" data-boton aria-label="Reproducir el video" hidden>
+    <Play class="icono-play" size={20} stroke-width={2.25} aria-hidden="true" />
+    <Pause class="icono-pausa" size={20} stroke-width={2.25} aria-hidden="true" />
+  </button>
+</div>
+
+<style>
+  .video {
+    position: relative;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--secondary);
+  }
+  .boton-video {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 72%, transparent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .boton-video[hidden] {
+    display: none;
+  }
+  .boton-video:hover {
+    background: color-mix(in srgb, var(--foreground) 90%, transparent);
+  }
+  /* Los íconos son componentes: el estilo con alcance no les llega, por eso van con :global. */
+  .boton-video :global(.icono-pausa),
+  .video[data-andando] :global(.icono-play) {
+    display: none;
+  }
+  .video[data-andando] :global(.icono-pausa) {
+    display: block;
+  }
+</style>
+
+<script>
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+  for (const caja of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    const video = caja.querySelector('video');
+    const boton = caja.querySelector<HTMLButtonElement>('[data-boton]');
+    if (!video || !boton) continue;
+    video.muted = true;
+    // Si la persona lo pausó (o pidió quietud), no se vuelve a mover solo.
+    let quieta = quieto || ahorro;
+    let enPantalla = false;
+
+    const pintar = () => {
+      const anda = !video.paused;
+      caja.toggleAttribute('data-andando', anda);
+      boton.setAttribute('aria-label', anda ? 'Pausar el video' : 'Reproducir el video');
+    };
+    // Si el navegador no deja reproducirlo solo (por ejemplo, en ahorro de batería), se queda en el cartel.
+    const andar = () => video.play().catch(() => pintar());
+
+    video.addEventListener('play', pintar);
+    video.addEventListener('pause', pintar);
+    boton.addEventListener('click', () => {
+      if (video.paused) {
+        quieta = false;
+        andar();
+      } else {
+        quieta = true;
+        video.pause();
+      }
+    });
+    new IntersectionObserver(
+      ([e]) => {
+        enPantalla = e.isIntersecting;
+        if (enPantalla && !quieta) andar();
+        else if (!enPantalla && !video.paused) video.pause();
+      },
+      { threshold: 0.4 },
+    ).observe(video);
+
+    boton.hidden = false;
+    pintar();
+  }
+</script>

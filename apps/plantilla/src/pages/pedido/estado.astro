@@ -1,0 +1,22 @@
+---
+// Cómo va un pedido: el cliente llega con el enlace que le dio la tienda al pedir (también va en su
+// mensaje de WhatsApp). No se indexa y no lleva datos personales.
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import Pie from '../../components/Pie.astro';
+import SeguirPedido from '../../components/islas/SeguirPedido.tsx';
+import { tituloDe } from '../../modulos/seo';
+---
+
+<Base titulo={tituloDe('Cómo va tu pedido')} indexar={false}>
+  <Encabezado />
+  <main id="contenido" class="min-h-[70svh] px-margen pt-[clamp(2rem,6vh,4.5rem)] pb-16">
+    <SeguirPedido client:only="react">
+      <p slot="fallback" class="text-guia">Buscando tu pedido…</p>
+    </SeguirPedido>
+    <noscript>
+      <p class="text-guia">Para ver tu pedido aquí necesitas JavaScript. También puedes preguntarnos por WhatsApp.</p>
+    </noscript>
+  </main>
+  <Pie />
+</Base>

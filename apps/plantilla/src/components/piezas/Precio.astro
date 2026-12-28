@@ -1,0 +1,15 @@
+---
+// Pieza «Precio»: el «Desde $…» de un producto. Lleva `data-desde`: si el equipo cambia un precio en el panel, el
+// Worker pone el de hoy sin volver a publicar. Un precio escrito a mano se queda viejo (npm run revisar-diseno lo avisa).
+import { desde, type Producto } from '../../modulos/catalogo/astro';
+
+interface Props {
+  producto: Producto;
+  class?: string;
+  /** La etiqueta que lo envuelve. */
+  como?: 'p' | 'span' | 'div';
+}
+const { producto, class: clase, como: Etiqueta = 'p' } = Astro.props;
+---
+
+<Etiqueta class={clase} data-desde={producto.id}>{desde(producto)}</Etiqueta>

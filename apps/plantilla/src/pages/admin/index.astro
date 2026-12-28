@@ -1,0 +1,983 @@
+---
+// El panel de la tienda. Esta página es pública en dist, pero el Worker (src/modulos/equipo/servidor/panel) no la entrega sin
+// una sesión del equipo (correo, clave y código del celular). Los datos llegan de /admin/api, que también la pide.
+// Los estilos van aquí y no en clases de Tailwind, para no sumarle peso a las páginas de la tienda.
+import { Font } from 'astro:assets';
+import '../../styles/global.css';
+import mapa from '../../assets/mapa-colombia.svg';
+import { expediente, negocio } from '../../negocio';
+import PanelAnalitica from '../../components/admin/PanelAnalitica.tsx';
+import Marca from '../../components/Marca.astro';
+import { revision } from '../../modulos/catalogo/astro';
+import { loQueFaltaDicho } from '../../modulos/ficha';
+
+// «Qué falta» y los permisos, para la pestaña del Dueño. Esta página solo la entrega el Worker con una sesión del equipo.
+const falta = (await revision()).falta.map(({ falta, arreglo, frena }) => ({ falta: loQueFaltaDicho(falta), arreglo, frena }));
+const permisos = expediente.permisos.map((p) => ({ nombre: `${p.entidad} ${p.numero}`, vence: p.vence }));
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <Marca />
+    <title>Panel · {negocio.nombre}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--fuente-titulo" preload />
+    <Font cssVariable="--fuente-texto" />
+  </head>
+  <body>
+    <PanelAnalitica client:only="react" mapa={mapa.src} falta={falta} permisos={permisos}>
+      <p slot="fallback" class="espera">Cargando el panel…</p>
+    </PanelAnalitica>
+    <noscript><p class="espera">El panel necesita JavaScript.</p></noscript>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    background: var(--background);
+  }
+  .espera {
+    padding: 2rem var(--margen);
+  }
+  .panel {
+    --tinta-suave: var(--muted-foreground);
+    --linea: color-mix(in srgb, var(--foreground) 12%, transparent);
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 1.5rem var(--margen) 4rem;
+    font-size: 1rem;
+  }
+  .panel h1 {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    line-height: 1.05;
+  }
+  .panel h2 {
+    font-family: var(--font-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+  .panel h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 1.25rem 0 0.35rem;
+  }
+  .panel .nota {
+    color: var(--tinta-suave);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .panel .vacio {
+    color: var(--tinta-suave);
+    font-size: 0.9rem;
+    padding: 0.75rem 0;
+  }
+  .cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--linea);
+    margin-bottom: 1.5rem;
+  }
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .segmentos {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--secondary);
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmentos button,
+  .salir {
+    font: inherit;
+    font-size: 0.875rem;
+    padding: 0.45rem 0.8rem;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+    min-height: 2.25rem;
+  }
+  .segmentos button[aria-checked='true'] {
+    background: var(--foreground);
+    color: var(--card);
+    font-weight: 700;
+  }
+  .salir {
+    border: 1px solid var(--linea);
+  }
+  .panel button:focus-visible,
+  .panel select:focus-visible,
+  .panel summary:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .aviso {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .contenido {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: 1rem;
+    transition: opacity 0.2s;
+  }
+  .contenido.cargando {
+    opacity: 0.55;
+  }
+  .tarjeta {
+    background: var(--card);
+    padding: 1.25rem clamp(1rem, 2vw, 1.5rem);
+    min-width: 0;
+  }
+  .tarjeta.ancha,
+  .cifras {
+    grid-column: 1 / -1;
+  }
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem;
+  }
+  .cifra {
+    background: var(--card);
+    padding: 1rem 1.1rem;
+  }
+  .cifra .valor {
+    font-family: var(--font-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cifra .nombre {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 0.35rem;
+  }
+  .cifra .nota {
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Gráficas */
+  .columnas {
+    position: relative;
+    margin-top: 0.75rem;
+  }
+  .columnas svg {
+    display: block;
+    overflow: visible;
+  }
+  .reja {
+    stroke: var(--linea);
+    stroke-width: 1;
+  }
+  .eje {
+    font-size: 11px;
+    fill: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+  .globo {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: var(--foreground);
+    color: var(--card);
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .como-tabla {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .como-tabla summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 700;
+    width: fit-content;
+  }
+  .lista {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .lista thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tinta-suave);
+    text-align: left;
+    padding: 0.35rem 0.5rem 0.35rem 0;
+    border-bottom: 1px solid var(--linea);
+  }
+  .lista tbody th,
+  .lista td {
+    padding: 0.4rem 0.5rem 0.4rem 0;
+    border-bottom: 1px solid var(--linea);
+    vertical-align: top;
+    font-weight: 400;
+    text-align: left;
+  }
+  .lista .num {
+    text-align: right;
+    white-space: nowrap;
+    padding-left: 0.75rem;
+    padding-right: 0;
+  }
+  .lista .nombre {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .lista small {
+    display: block;
+    color: var(--tinta-suave);
+    font-size: 0.78rem;
+  }
+  .lista tbody th small {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+  .pista {
+    display: block;
+    height: 6px;
+    margin-top: 0.3rem;
+  }
+  .pista > span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    border-radius: 0 4px 4px 0;
+  }
+  .desliza {
+    overflow-x: auto;
+  }
+  .ultimas td,
+  .ultimas th {
+    white-space: nowrap;
+  }
+
+  /* Mapa de visitas */
+  .dos {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 48rem) {
+    .dos {
+      grid-template-columns: 1fr;
+    }
+  }
+  .dos .columna > h3:first-child {
+    margin-top: 0;
+  }
+  .mapa-visitas {
+    position: relative;
+    background: var(--secondary);
+  }
+  .mapa-visitas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .mapa-visitas circle {
+    cursor: default;
+  }
+  .mapa-visitas .sobre {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    background: var(--card);
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Mapa de calor */
+  .calor .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: end;
+    margin: 0.75rem 0;
+  }
+  .calor label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .calor select {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 400;
+    padding: 0.4rem 0.5rem;
+    min-height: 2.25rem;
+    border: 0;
+    border-bottom: 2px solid var(--muted-foreground);
+    background: var(--card);
+    max-width: 22rem;
+  }
+  .escala-calor {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--tinta-suave);
+    margin: 0.5rem 0 0.75rem;
+  }
+  .escala-calor .rampa {
+    width: 9rem;
+    height: 8px;
+    background: linear-gradient(90deg, var(--secondary), var(--accent), var(--primary), var(--foreground));
+  }
+  .marco-calor {
+    background: var(--secondary);
+  }
+  .visor {
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .visor iframe {
+    display: block;
+    border: 0;
+    transform-origin: 0 0;
+    background: var(--background);
+  }
+  .nota-final p {
+    max-width: 70ch;
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+  }
+  /* Pestañas del panel */
+  .pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .pestanas button {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.35rem 0;
+    min-height: 2.5rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--tinta-suave);
+    cursor: pointer;
+  }
+  .pestanas button[aria-selected='true'] {
+    color: var(--foreground);
+    border-bottom-color: var(--primary);
+  }
+  .barra-visitas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Productos y precios */
+  .productos {
+    display: grid;
+    gap: 1rem;
+    max-width: 46rem;
+  }
+  .intro-productos {
+    max-width: 62ch;
+    font-size: 0.95rem;
+  }
+  .ficha-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .ficha-cabeza > div:nth-child(2) {
+    flex: 1 1 12rem;
+  }
+  .ficha-cabeza h2 {
+    margin-bottom: 0.1rem;
+  }
+  .ficha-cabeza img {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    padding: 0.35rem;
+  }
+  .ficha-cabeza a,
+  .productos .nota-final a {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .lista.precios {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .lista.precios .col-precio {
+    width: 11rem;
+  }
+  .lista.precios .col-agotada {
+    width: 5.5rem;
+  }
+  .lista.precios td,
+  .lista.precios tbody th {
+    vertical-align: middle;
+  }
+  .lista.precios .centro {
+    text-align: center;
+  }
+  .lista.precios tbody th small.en-archivos {
+    display: block;
+    margin: 0.15rem 0 0;
+  }
+  .lista.precios.apagada tbody {
+    opacity: 0.6;
+  }
+  .campo-precio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    border-bottom: 2px solid var(--muted-foreground);
+    background: var(--card);
+    padding: 0 0.5rem;
+  }
+  .campo-precio:focus-within {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .campo-precio input {
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    width: 6.5rem;
+    min-height: 2.5rem;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    outline: none;
+  }
+  .lista .ojo {
+    display: block;
+    color: var(--destructive);
+    font-weight: 700;
+    margin-top: 0.25rem;
+  }
+  .marca {
+    width: 1.35rem;
+    height: 1.35rem;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .marca:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .vista-previa {
+    margin-top: 0.75rem;
+  }
+  .vista-previa strong {
+    color: var(--foreground);
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1rem;
+  }
+  .boton-guardar,
+  .boton-suave {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 0.55rem 1.1rem;
+    min-height: 2.75rem;
+    border: 0;
+    cursor: pointer;
+  }
+  .boton-guardar {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .boton-suave {
+    background: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--linea);
+  }
+  .boton-guardar:disabled,
+  .boton-suave:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .acciones .estado {
+    flex: 1 1 14rem;
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .acciones .estado.mal {
+    color: var(--destructive);
+  }
+  .historial ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .historial li {
+    display: grid;
+    grid-template-columns: 11rem 9rem 1fr;
+    gap: 0.25rem 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.9rem;
+  }
+  .historial time {
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 40rem) {
+    .historial li {
+      grid-template-columns: 1fr;
+    }
+    .lista.precios .col-precio {
+      width: 8.5rem;
+    }
+    .lista.precios .col-agotada {
+      width: 4.75rem;
+    }
+    .campo-precio input {
+      width: 100%;
+    }
+    .campo-precio {
+      display: flex;
+    }
+  }
+  .productos code {
+    font-size: 0.85em;
+    background: var(--secondary);
+    padding: 0.05rem 0.3rem;
+  }
+  /* --- Pedidos, solicitudes, datos, equipo y fotos --- */
+  a.boton-guardar,
+  a.boton-suave {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .boton-peligro {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 0.55rem 1.1rem;
+    min-height: 2.75rem;
+    border: 0;
+    cursor: pointer;
+    background: var(--destructive);
+    color: var(--background);
+  }
+  .panel p.estado {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary);
+    min-height: 1.2em;
+  }
+  .panel p.estado.mal {
+    color: var(--destructive);
+  }
+  .quien {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+  .quien small {
+    display: block;
+    color: var(--tinta-suave);
+  }
+  .pestanas {
+    flex-wrap: wrap;
+  }
+  .filtros-pedidos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin: 1rem 0;
+  }
+  .filtros-pedidos label,
+  .formulario-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .filtros-pedidos .crece {
+    flex: 1 1 16rem;
+  }
+  .panel label.en-linea {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-weight: 400;
+  }
+  .panel label.en-linea input {
+    margin-top: 0.2rem;
+    accent-color: var(--primary);
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+  }
+  .panel input:not([type='checkbox'], [type='radio'], [type='file']),
+  .panel textarea,
+  .filtros-pedidos select,
+  .lista select {
+    font: inherit;
+    font-weight: 400;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--linea);
+    border-bottom: 2px solid var(--primary);
+    background: var(--card);
+    color: var(--foreground);
+    min-height: 2.75rem;
+    width: 100%;
+  }
+  .panel input:focus-visible,
+  .panel textarea:focus-visible,
+  .panel select:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 1px;
+  }
+  .formulario-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.75rem;
+    max-width: 44rem;
+  }
+  .fila-campos {
+    display: grid;
+    gap: 0.85rem;
+  }
+  @media (min-width: 40rem) {
+    .fila-campos {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .formulario-panel fieldset,
+  fieldset.roles {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  fieldset legend {
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding-bottom: 0.35rem;
+  }
+  fieldset.sin-marco {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .enlace-boton {
+    font: inherit;
+    font-weight: 700;
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .marca-prueba {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--secondary);
+    color: var(--tinta-suave);
+  }
+  .etiqueta-estado {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--secondary);
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  .estado-nuevo {
+    background: var(--accent);
+    color: var(--accent-foreground, var(--foreground));
+  }
+  .estado-confirmado,
+  .estado-pagado {
+    background: var(--secondary);
+  }
+  .estado-preparacion,
+  .estado-enviado {
+    background: var(--muted);
+  }
+  .estado-entregado {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .inv-agotado {
+    background: var(--destructive);
+    color: var(--background);
+  }
+  .inventario > .tarjeta,
+  .inventario > .dos {
+    margin-top: 1rem;
+  }
+  .inventario .lotes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  /* Las tablas del inventario se deslizan de lado en el celular, en vez de partir los nombres. El relative
+     guarda adentro las etiquetas sr-only de los campos de la tabla, que si no ensanchan la página. */
+  .inventario .desliza {
+    position: relative;
+  }
+  .inventario .lista {
+    min-width: 40rem;
+  }
+  .inventario .lista .nombre {
+    display: table-cell;
+    min-width: 9rem;
+    overflow-wrap: normal;
+  }
+  .inventario .lista .num {
+    padding-right: 1rem;
+  }
+  .inventario .lista .acciones-fila {
+    flex-wrap: nowrap;
+  }
+  .panel .inventario input.campo-corto {
+    flex: none;
+    width: 4.5rem;
+  }
+  .inventario summary h3 {
+    display: inline;
+  }
+  .inventario summary {
+    cursor: pointer;
+  }
+  .estado-cancelado,
+  .estado-devuelto {
+    background: transparent;
+    border: 1px solid var(--linea);
+    color: var(--tinta-suave);
+  }
+  .tabla-pedidos td small,
+  .lista td small {
+    display: block;
+  }
+  .lista tr.apagada {
+    opacity: 0.55;
+  }
+  .lista .centro {
+    text-align: center;
+  }
+  .acciones-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .acciones-fila .boton-suave {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.7rem;
+    min-height: 2.5rem;
+  }
+  .detalle-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .detalle-pedido > .boton-suave {
+    align-self: flex-start;
+  }
+  .cabeza-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .datos-pedido {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.35rem 1rem;
+    font-size: 0.95rem;
+  }
+  .datos-pedido dt {
+    font-weight: 700;
+  }
+  .avisar pre,
+  .mensaje-cliente {
+    white-space: pre-wrap;
+    font: inherit;
+    background: var(--secondary);
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 0;
+  }
+  .panel .aviso ul {
+    margin: 0.35rem 0 0 1.1rem;
+    list-style: disc;
+  }
+  .historial-pedido {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+  }
+  .historial-pedido li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.9rem;
+  }
+  .historial-pedido li.interna {
+    background: color-mix(in srgb, var(--secondary) 60%, transparent);
+    padding-inline: 0.5rem;
+  }
+  .historial-pedido time {
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+  .nota-historial {
+    display: block;
+    margin-top: 0.2rem;
+    white-space: pre-wrap;
+  }
+  .enlace-invitacion input {
+    margin: 0.5rem 0;
+  }
+  .equipo .lista th small {
+    display: block;
+  }
+  .fotos-producto {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linea);
+  }
+  .fotos-producto h3 {
+    margin-top: 0;
+  }
+  .tira-fotos {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .tira-fotos > li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem 0.85rem;
+    align-items: center;
+    padding: 0.5rem;
+    background: var(--secondary);
+  }
+  .tira-fotos > li.oculta {
+    opacity: 0.55;
+  }
+  .tira-fotos img {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+  }
+  .tira-fotos img.es-dibujo {
+    object-fit: contain;
+    padding: 0.4rem;
+  }
+  .datos-foto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .datos-foto .alt {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .datos-foto small {
+    color: var(--tinta-suave);
+    font-size: 0.8rem;
+  }
+  .botones-foto {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .botones-foto .boton-suave {
+    min-height: 2.5rem;
+    min-width: 2.75rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+  }
+  .tira-fotos .editar-foto {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 48rem) {
+    .tira-fotos > li {
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    }
+    .botones-foto {
+      grid-column: auto;
+    }
+  }
+  .subir-foto {
+    background: var(--secondary);
+    padding: 1rem;
+    max-width: none;
+  }
+  .subir-foto h4 {
+    font-weight: 700;
+  }
+  .vista-foto {
+    max-width: 14rem;
+    max-height: 14rem;
+    object-fit: contain;
+    background: var(--background);
+  }
+</style>

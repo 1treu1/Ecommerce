@@ -1,0 +1,107 @@
+---
+// Envíos: se arma con src/data/envios.ts (las formas de envío, sus zonas y sus tarifas) y con la ficha (de dónde sale,
+// el frío, el alcohol, las formas de pago). No es asesoría jurídica: cada tienda la hace revisar por un abogado.
+import Texto from '../../layouts/Texto.astro';
+import { servicios, zonas } from '../../data/envios';
+import { delAlcohol } from '../../data/textos';
+import { cop } from '../../modulos/base';
+import { loQueVende } from '../../modulos/catalogo/astro';
+import { pago } from '../../modulos/pedidos';
+import { negocio } from '../../negocio';
+
+const { alcohol, congelado } = await loQueVende();
+const activos = servicios.filter((s) => s.activo);
+// Las zonas que tienen al menos una tarifa, en el orden en que están escritas.
+const conEnvio = Object.entries(zonas).filter(([z]) => activos.some((s) => s.tarifas.some((t) => t.zona === z && t.activa)));
+const dias = (min: number, max: number) => (max <= 0 ? 'el mismo día' : min === max ? `${max} ${max === 1 ? 'día' : 'días'}` : `${min} a ${max} días`);
+const conAeropuerto = activos.filter((s) => s.cobertura === 'aeropuerto');
+const estimadas = activos.some((s) => s.estimada);
+const frio = congelado ? negocio.frio : null;
+---
+
+<Texto titulo="Envíos" resumen={`Cómo sale tu pedido de ${negocio.origen.nombre}, cuánto tarda y cuánto cuesta.`} documento="envios">
+  <h2>Desde dónde sale</h2>
+  <p>Desde {negocio.origen.nombre}. Con tu municipio, la tienda calcula cómo te puede llegar, cuánto cuesta y cuándo, antes de que pidas.</p>
+
+  <h2>Las formas de envío</h2>
+  <ul>
+    {
+      activos.map((s) => (
+        <li>
+          <strong>{s.empresa}.</strong> {s.detalle}.{' '}
+          {s.cobertura === 'origen' ? `Lo recoges en ${negocio.origen.nombre}.` : s.cobertura === 'puerta' ? 'Llega a tu dirección.' : 'Lo recoges en el aeropuerto.'}
+        </li>
+      ))
+    }
+  </ul>
+  {
+    conAeropuerto.length > 0 && (
+      <p>
+        {conAeropuerto.map((s) => s.empresa).join(' y ')} lo lleva hasta el aeropuerto más cercano a tu municipio, si queda a menos de 120 km; allá lo recoges.
+      </p>
+    )
+  }
+
+  <h2>Cuánto cuesta y cuánto tarda</h2>
+  <p>
+    Depende de tu municipio y del peso del pedido. En la página del pedido lo ves calculado antes de pedir. Estas son las tarifas base por zona: cubren los
+    primeros kilos y cada kilo de más suma. Los días son hábiles, de lunes a viernes sin festivos, desde que confirmamos el pedido.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Zona</th>{activos.map((s) => <th>{s.empresa}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        conEnvio.map(([z, zona]) => (
+          <tr>
+            <td>{zona.nombre}</td>
+            {activos.map((s) => {
+              const t = s.tarifas.find((x) => x.zona === z && x.activa);
+              return <td>{t ? `${t.base ? cop(t.base) : 'Gratis'}, ${dias(t.diasMin, t.diasMax)}` : 'No llega'}</td>;
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {
+    estimadas && (
+      <p>
+        <strong>Las tarifas marcadas como estimadas en el pedido</strong> las confirmamos por WhatsApp antes de enviar: si el valor cambia, decides si sigues.
+      </p>
+    )
+  }
+
+  {
+    frio && (
+      <Fragment>
+        <h2>Lo congelado</h2>
+        <p>
+          Viaja con frío, en empaques de hasta {frio.capacidadKg} kg que lo mantienen congelado unas {frio.horas} horas. Cada empaque cuesta{' '}
+          {cop(frio.precioTermo)} y se suma al envío. Por eso solo va por las rutas que llegan antes de que se acabe el frío. Si a tu municipio no llega
+          ninguna, la tienda te lo dice antes de pedir. Al recibirlo, guárdalo de inmediato en el congelador.
+        </p>
+      </Fragment>
+    )
+  }
+
+  {
+    alcohol && (
+      <Fragment>
+        <h2>Lo que lleva alcohol</h2>
+        <p>Solo lo vendemos a mayores de 18 años. {delAlcohol.enLaPolitica}</p>
+      </Fragment>
+    )
+  }
+
+  <h2>Cómo pagas</h2>
+  <p>Hoy no pagas nada en la página. {pago.enLosTerminos}</p>
+
+  <h2>Si se demora</h2>
+  <p>
+    Abre el enlace para ver cómo va tu pedido (te lo damos al pedir y va en tu mensaje de WhatsApp) o escríbenos y te decimos dónde va. Si no te llega en el
+    plazo que te confirmamos (o en 30 días calendario, si no acordamos plazo), puedes cancelar el pedido y te devolvemos todo en máximo 15 días calendario, por
+    el medio de pago que prefieras.
+  </p>
+</Texto>

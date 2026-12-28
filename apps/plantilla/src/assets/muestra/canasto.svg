@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Dibujo de un canasto tejido">
+  <path d="M230 330C230 150 570 150 570 330" fill="none" stroke="#1f2421" stroke-width="26" stroke-linecap="round"/>
+  <path d="M150 330h500l-60 330H210z" fill="#c98d3a"/>
+  <g fill="none" stroke="#8a5a1c" stroke-width="14">
+    <path d="M168 400h464M180 470h440M192 540h416M204 610h392"/>
+    <path d="M260 330l20 330M340 330l7 330M420 330l-3 330M500 330l-13 330M580 330l-30 330"/>
+  </g>
+  <rect x="130" y="306" width="540" height="48" rx="24" fill="#1f2421"/>
+</svg>

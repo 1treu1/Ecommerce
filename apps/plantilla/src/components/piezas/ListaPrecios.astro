@@ -1,0 +1,15 @@
+---
+// Pieza «Lista de precios»: cada presentación con su precio de hoy («500 g: $7.000 · 1 kg: $13.500»). Lleva
+// `data-lista-precios`, que el Worker actualiza si el equipo cambia un precio en el panel.
+import { precios, type Producto } from '../../modulos/catalogo/astro';
+
+interface Props {
+  producto: Producto;
+  class?: string;
+  /** La etiqueta que la envuelve: `dd` dentro de una lista de datos. */
+  como?: 'p' | 'span' | 'div' | 'dd';
+}
+const { producto, class: clase, como: Etiqueta = 'p' } = Astro.props;
+---
+
+<Etiqueta class={clase} data-lista-precios={producto.id}>{precios(producto)}</Etiqueta>

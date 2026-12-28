@@ -1,0 +1,15 @@
+---
+// «Nosotros»: solo existe con negocio.modulos.nosotros. Los párrafos están en src/data/nosotros.ts, cada uno con su fuente
+// (la fuente no se publica: es para que nadie escriba algo que no se pueda respaldar).
+import Texto from '../layouts/Texto.astro';
+import { DatosParaGoogle } from '../components/piezas';
+import { nosotros } from '../data/nosotros';
+import { negocio } from '../negocio';
+
+export const getStaticPaths = () => (negocio.modulos.nosotros ? [{ params: { nosotros: 'nosotros' } }] : []);
+---
+
+<Texto titulo={nosotros.titulo} resumen={nosotros.resumen}>
+  <DatosParaGoogle slot="head" />
+  {nosotros.parrafos.map((p) => <p>{p.texto}</p>)}
+</Texto>

@@ -1,0 +1,237 @@
+{
+  "acceso": {
+    "correo": "dora@ejemplo.co",
+    "clave": "una frase larga de prueba",
+    "totp": "GFJNI4OLR2DT5NYWUZXOVASY2QDOKA4E",
+    "cookie": "Zy9YGgaRAL1WV6KYG78XN-z0raEfnm0xppF2FcB0UPU"
+  },
+  "pedido": {
+    "numero": "261216-AAAA",
+    "codigo": "codigo-de-seguimiento-261216-AAAA"
+  },
+  "solicitud": {
+    "radicado": "P-261216-AAAB",
+    "codigo": "codigoP-261216-AAABxxxxx"
+  },
+  "base": {
+    "consentimientos": [
+      {
+        "id": 1,
+        "t": 1797433204000,
+        "origen": "pedido",
+        "referencia": "261216-AAAA",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "documento": "terminos",
+        "version": "1 de enero de 2026",
+        "huella_texto": "808dc6ca4d988f9766beda0623d9d7471e261c0ff495cf66005c61745533aec4",
+        "casilla": "Acepto los términos y condiciones de la tienda.",
+        "acepto": 1,
+        "ip": "190.0.0.1",
+        "navegador": "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "huella_persona": "698c40053d9599cf611b127b48f945095e267595bc46ceea0389a6f5392478a2",
+        "sello": "IsZYxrSMgqxVgbjh_cwhfAZNCVblK3tJjhnV1aJGCmA"
+      },
+      {
+        "id": 2,
+        "t": 1797433204000,
+        "origen": "pedido",
+        "referencia": "261216-AAAA",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "documento": "datos",
+        "version": "1 de enero de 2026",
+        "huella_texto": "9e1f3e372c738e20a9a9bfc3266ead2208684ac5762c8b43561a354d9a12122a",
+        "casilla": "Autorizo a Asociación Productores Agrocamucamu a tratar mis datos (nombre, celular y dirección) para entregarme este pedido y responderme por él, según la política de datos.",
+        "acepto": 1,
+        "ip": "190.0.0.1",
+        "navegador": "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "huella_persona": "698c40053d9599cf611b127b48f945095e267595bc46ceea0389a6f5392478a2",
+        "sello": "k7jXt3E4jX0yljbxNGWqZY8p_n1-PqiLFp0AjTiuNFU"
+      },
+      {
+        "id": 3,
+        "t": 1797433204000,
+        "origen": "pedido",
+        "referencia": "261216-AAAA",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "documento": "promociones",
+        "version": "1 de enero de 2026",
+        "huella_texto": "9e1f3e372c738e20a9a9bfc3266ead2208684ac5762c8b43561a354d9a12122a",
+        "casilla": "Quiero saber por WhatsApp cuándo hay cosecha y promociones (opcional).",
+        "acepto": 1,
+        "ip": "190.0.0.1",
+        "navegador": "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "huella_persona": "698c40053d9599cf611b127b48f945095e267595bc46ceea0389a6f5392478a2",
+        "sello": "hWeuPGprxZhyTQkbjdb87Wkzwnpu8MRS-aRBfmFyJhY"
+      },
+      {
+        "id": 4,
+        "t": 1797433205000,
+        "origen": "solicitud",
+        "referencia": "P-261216-AAAB",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "documento": "datos",
+        "version": "1 de enero de 2026",
+        "huella_texto": "9e1f3e372c738e20a9a9bfc3266ead2208684ac5762c8b43561a354d9a12122a",
+        "casilla": "Autorizo a Asociación Productores Agrocamucamu a tratar mis datos para responder esta solicitud, según la política de datos.",
+        "acepto": 1,
+        "ip": "190.0.0.1",
+        "navegador": "Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "huella_persona": "698c40053d9599cf611b127b48f945095e267595bc46ceea0389a6f5392478a2",
+        "sello": "r-Q_M8VR6yqL0cXbdz0gyHtlJgxogmdxsPberhEaFKQ"
+      }
+    ],
+    "pedido_historial": [
+      {
+        "numero": "261216-AAAA",
+        "t": 1797433204000,
+        "persona": null,
+        "nombre": "Cliente",
+        "de": null,
+        "a": "nuevo",
+        "nota": null,
+        "interna": 0
+      }
+    ],
+    "pedidos": [
+      {
+        "numero": "261216-AAAA",
+        "codigo": "codigo-de-seguimiento-261216-AAAA",
+        "creado": 1797433204000,
+        "actualizado": 1797433204000,
+        "estado": "nuevo",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "direccion": "Calle 1 # 2-3",
+        "indicaciones": "Timbre",
+        "municipio": "Bogotá",
+        "departamento": "D. C.",
+        "dane": "11001",
+        "envio": "{\"servicioId\":\"satena\",\"empresa\":\"SATENA Carga\",\"entrega\":\"Lo recoges en el aeropuerto de Bogotá\",\"medio\":\"avion\",\"total\":531000,\"estimada\":true,\"diasMin\":1,\"diasMax\":2,\"termos\":4}",
+        "lineas": "[{\"slug\":\"fruta\",\"nombre\":\"Fruta congelada\",\"presentacion\":\"1 kg\",\"cantidad\":50,\"precio\":13500,\"conservacion\":\"congelado\"}]",
+        "subtotal": 675000,
+        "valor_envio": 531000,
+        "total": 1206000,
+        "total_cliente": null,
+        "avisos": null,
+        "mayor_de_edad": 0,
+        "promociones": 1,
+        "transportadora": null,
+        "guia": null,
+        "pago_medio": null,
+        "pago_referencia": null,
+        "pago_valor": null,
+        "pago_t": null,
+        "motivo_cancelacion": null,
+        "pide_cancelar": 0,
+        "prueba": 0,
+        "anonimizado": 0
+      }
+    ],
+    "personas": [
+      {
+        "id": "0rbDWYZ5fI4MtGZ4",
+        "correo": "dora@ejemplo.co",
+        "nombre": "Dora Prueba",
+        "rol": "dueno",
+        "precios": 1,
+        "activo": 1,
+        "clave": "pbkdf2$100000$f4549c06b6a74ec920e80e9cc8a866da$b262ae537c574dfee8c371080289344cea1d8277db3a41c696a50e1a76c05ee2",
+        "totp": "GFJNI4OLR2DT5NYWUZXOVASY2QDOKA4E",
+        "totp_nuevo": null,
+        "totp_paso": 59914440,
+        "invitacion": null,
+        "invitacion_vence": null,
+        "creado": 1797433201000,
+        "creado_por": null,
+        "ultimo_ingreso": 1797433203000
+      }
+    ],
+    "sesiones": [
+      {
+        "id": "418f4775281930398fe4f33d39f260934192e2a31829fe5e61bdfafba52dbbbc",
+        "persona": "0rbDWYZ5fI4MtGZ4",
+        "creada": 1797433203000,
+        "vence": 1797476403000,
+        "navegador": "Chrome en Android"
+      }
+    ],
+    "solicitud_historial": [
+      {
+        "radicado": "P-261216-AAAB",
+        "t": 1797433205000,
+        "persona": null,
+        "nombre": "Cliente",
+        "de": null,
+        "a": "abierta",
+        "nota": null
+      }
+    ],
+    "solicitudes": [
+      {
+        "radicado": "P-261216-AAAB",
+        "t": 1797433205000,
+        "tipo": "peticion",
+        "nombre": "Ana Prueba",
+        "celular": "3001234567",
+        "correo": null,
+        "pedido": null,
+        "mensaje": "Quiero saber cuándo hay cosecha.",
+        "estado": "abierta",
+        "vence": "2027-01-08",
+        "respuesta": null,
+        "respondida": null,
+        "prueba": 0,
+        "anonimizado": 0,
+        "codigo": "codigoP-261216-AAABxxxxx"
+      }
+    ],
+    "textos_legales": [
+      {
+        "huella": "d94495b671baef83145edd9091fcd4748029823f960d49e448b1a98877fc7fa2",
+        "documento": "terminos",
+        "version": "9 de diciembre de 2026",
+        "texto": "Términos\nQuién vende\nAsociación Productores Agrocamucamu, NIT 901305056-0, con el nombre de Camu Camu Leguízamo. [dirección, por confirmar con la asociación], Puerto Leguízamo, Putumayo. Correo: [correo, por confirmar con la asociación]. WhatsApp: +573001234567.\nCómo se hace un pedido\nEscoges los productos, tu municipio y la forma de envío, y llenas tus datos. Antes de enviar ves el resumen con el envío estimado y puedes corregirlo.\nEl pedido se abre en tu WhatsApp y tú lo envías.\nA más tardar al día siguiente te respondemos con el precio total, cómo pagas y cuándo sale.\nLa compra queda en firme cuando la confirmamos contigo. Hasta ese momento puedes cancelar sin costo.\nPrecios\nEstán en pesos colombianos e incluyen impuestos. El envío se cobra aparte, según tu municipio y el peso, y es estimado hasta que lo confirmamos. Si un precio está mal escrito, te avisamos antes de confirmar y decides si sigues.\nSi se agota\nEl camu camu tiene cosechas. Si algo se agota, te avisamos de inmediato y, si ya habías pagado, te devolvemos todo en máximo 15 días calendario.\nEnvíos y devoluciones\nEstán explicados en Envíos y en Cambios y devoluciones .\nQuién puede comprar\nMayores de edad. El vino solo se vende a mayores de 18 años: te pedimos confirmarlo antes de agregarlo y, si hay duda, la cédula antes de despachar.\nProhíbase el expendio de bebidas embriagantes a menores de edad. El exceso de alcohol es perjudicial para la salud.\nSi tenemos un desacuerdo\nPrimero radica tu reclamo y lo resolvemos. Aplican las leyes de Colombia, y la autoridad que te protege es la Superintendencia de Industria y Comercio .",
+        "visto": 1765256400000
+      },
+      {
+        "huella": "4f7cb2fba52c79b043bca2adb36c02c1c7771e59325179c0dc0a1aeab1394fa9",
+        "documento": "datos",
+        "version": "9 de diciembre de 2026",
+        "texto": "Datos personales\nQuién responde por tus datos\nAsociación Productores Agrocamucamu, NIT 901305056-0, en [dirección, por confirmar con la asociación], Puerto Leguízamo, Putumayo. Correo: [correo, por confirmar con la asociación]. WhatsApp: +573001234567.\nQué datos te pedimos\nTu nombre, celular, municipio, dirección (si el envío llega a tu puerta) y lo que compras. Si compras vino, que confirmaste ser mayor de 18 años. No te pedimos datos de tarjetas: el pago lo acordamos por WhatsApp.\nPara qué los usamos\nEntregarte el pedido y avisarte cómo va.\nAtender los cambios, las devoluciones y los reclamos.\nTramitar la tornaguía cuando el vino sale del Putumayo.\nLlevar las cuentas y los impuestos que exige la ley.\nMandarte promociones, solo si marcaste que las quieres.\nCon quién los compartimos\nCon la transportadora (SATENA Carga, la lancha, Interrapidísimo o 4-72), para que te llegue, y con la Gobernación del Putumayo cuando el vino necesita tornaguía. Usamos WhatsApp para hablar contigo y Cloudflare para tener la página en línea, y esas empresas pueden guardar información fuera de Colombia. No vendemos tus datos.\nQué puedes hacer\nLa Ley 1581 de 2012 te permite conocer tus datos, corregirlos, pedir la prueba de que nos autorizaste, pedir que los borremos, retirar la autorización y quejarte ante la Superintendencia de Industria y Comercio. Todo es gratis.\nCómo lo pides\nEscríbenos al correo [correo, por confirmar con la asociación] o radica tu petición aquí . Si es una consulta, respondemos en máximo 10 días hábiles. Si es un reclamo, en máximo 15.\nCuánto tiempo los guardamos\nMientras dure la garantía y el tiempo que la ley pide conservar las facturas y los pedidos. Después los borramos.\nEn esta página\nTu carrito se guarda en tu propio celular o computador, no en nuestros sistemas.\nCómo medimos las visitas\nPara saber qué sirve en la tienda y qué no, contamos las visitas con una herramienta propia, sin cookies y sin saber quién eres. Por cada página que abres guardamos:\nla página, la fecha y la hora, y de qué sitio o anuncio llegaste;\nla ciudad, la región y el país aproximados, que Cloudflare estima por tu conexión (no usamos el GPS de tu celular);\nsi usas celular, tableta o computador, el navegador y el sistema a grandes rasgos, el idioma y el tamaño de la pantalla;\ncuánto tiempo miras la página, hasta dónde bajas, qué botones tocas (por su nombre) y por dónde pasa el mouse, en una cuadrícula.\nNo guardamos tu dirección IP ni lo que escribes en los campos. Para saber cuántas personas distintas nos visitan en un día usamos una huella que cambia cada día y no permite saber quién eres. Mientras la pestaña está abierta, tu navegador guarda un número al azar que se borra al cerrarla. Estos datos se guardan en Cloudflare, los ve solo la asociación y se borran a los 400 días. Además, Cloudflare Web Analytics cuenta las visitas, también sin cookies.\nSi tu navegador pide no ser rastreado (Global Privacy Control o Do Not Track), no medimos tus visitas. También puedes apagarlo aquí, para este navegador:\nDesde cuándo rige\nDesde el 9 de diciembre de 2026. La cambiamos el 12 de diciembre de 2026 para explicar cómo medimos las visitas. Si la cambiamos otra vez, lo publicamos aquí.",
+        "visto": 1765256400000
+      },
+      {
+        "huella": "b57693742159a9bc9c31387b818cdbfebd50dc4fa80d9307c8f2bfc3d1f57cab",
+        "documento": "cambios",
+        "version": "9 de diciembre de 2026",
+        "texto": "Cambios y devoluciones\nSi te arrepientes\nCon el vino y la mermelada tienes 5 días hábiles, contados desde que los recibes, para devolverlos sin dar explicaciones, siempre que estén cerrados. Es tu derecho de retracto (artículo 47 de la Ley 1480 de 2011).\nNos escribes al WhatsApp +573001234567 o al correo [correo, por confirmar con la asociación] y nos dices que quieres devolverlo.\nNos mandas el producto cerrado, como lo recibiste. El envío de regreso lo pagas tú.\nTe devolvemos lo que pagaste, sin descuentos, en máximo 15 días calendario.\nLa pulpa congelada no tiene retracto: es un producto perecedero, y la ley lo excluye (artículo 47, numerales 4 y 6).\nSi llega dañado o no es lo que pediste\nMándanos una foto por WhatsApp el mismo día que lo recibes. Lo cambiamos o te devolvemos la plata, y el envío lo pagamos nosotros. Eso incluye la pulpa que llegue descongelada por una demora del envío.\nSi pagaste por internet\nSi pagaste con tarjeta u otro medio electrónico, puedes pedir que se reverse el pago si fue un fraude, si el producto no llegó, si llegó otra cosa o si llegó defectuoso. Avísanos a nosotros y a tu banco dentro de los 5 días hábiles siguientes a que te enteres (artículo 51 de la Ley 1480 de 2011).\nSi no quedas conforme\nPuedes radicar un reclamo : queda con número, fecha y hora. También puedes acudir a la Superintendencia de Industria y Comercio .",
+        "visto": 1765256400000
+      },
+      {
+        "huella": "4778f94aa6f32503d600b29e9ec979c48f45cb36f8ff8951b3edd73617af00f0",
+        "documento": "envios",
+        "version": "9 de diciembre de 2026",
+        "texto": "Envíos\nDesde dónde sale\nDesde Puerto Leguízamo, en el Putumayo. Al pueblo no llega ninguna carretera desde el resto del país, así que el pedido sale en lancha por el río Putumayo o en avión.\nLas formas de envío\nRecoger en Puerto Leguízamo. Acordamos la hora por WhatsApp.\nSATENA Carga. En avión desde el aeropuerto del pueblo.\nLancha y transportadora. Por el río hasta Puerto Asís y luego por carretera.\nInterrapidísimo. Por el río y por carretera.\n4-72. Correo nacional, por el río y por carretera.\nSATENA Carga lo lleva hasta el aeropuerto más cercano a tu municipio, si queda a menos de 120 km; allá lo recoges. Las demás lo llevan hasta tu puerta.\nPedido mínimo\nLa pulpa tiene un pedido mínimo que crece con la distancia: 15 kg de Puerto Asís hacia el sur, 20 kg en Pitalito y 50 kg de ahí hacia el centro y el norte del país, como en Bogotá. Entre esos puntos, el mínimo sube poco a poco según la distancia de tu municipio a Puerto Leguízamo.\nCuenta la pulpa que pides, sin el empaque: una bolsa de 1 kg es 1 kg y una de 500 g, medio kilo. El vino y la mermelada no tienen mínimo ni suman a él: puedes pedirlos desde una unidad, solos o con la pulpa. En el carrito y en el pedido ves cuánta pulpa llevas y cuánto te falta.\nMunicipio Pedido mínimo de pulpa\nPuerto Leguízamo (Putumayo) 15 kg\nPuerto Asís (Putumayo) 15 kg\nMocoa (Putumayo) 19 kg\nFlorencia (Caquetá) 16 kg\nPitalito (Huila) 20 kg\nPasto (Nariño) 26 kg\nNeiva (Huila) 29 kg\nPopayán (Cauca) 30 kg\nSantiago de Cali (Valle del Cauca) 39 kg\nIbagué (Tolima) 47 kg\nBogotá (D. C.) 50 kg\nMedellín (Antioquia) 50 kg\nBarranquilla (Atlántico) 50 kg\nLeticia (Amazonas) 50 kg\nCuánto cuesta y cuánto tarda\nDepende de tu municipio y del peso del pedido. En la página del pedido lo ves calculado antes de pedir. Estas son las tarifas base por zona: cubren los primeros kilos y cada kilo de más suma. Los días son hábiles, de lunes a viernes sin festivos, desde que confirmamos el pedido.\nZona SATENA Carga Lancha y transportadora Interrapidísimo 4-72\nResto del Putumayo $35.000, 1 a 2 días $22.000, 1 a 2 días $18.000, 3 a 5 días $14.000, 5 a 10 días\nCaquetá, Cauca, Huila y Nariño $40.000, 1 a 2 días $40.000, 2 días $24.000, 4 a 6 días $16.000, 8 a 12 días\nCentro del país, con Bogotá $40.000, 1 a 2 días $48.000, 3 a 4 días $28.000, 4 a 8 días $18.000, 8 a 15 días\nCosta Caribe $45.000, 1 a 2 días $60.000, 4 a 5 días $32.000, 5 a 9 días $20.000, 8 a 15 días\nAmazonas, Arauca, Chocó, Guainía, Guaviare, San Andrés, Vaupés y Vichada $50.000, 2 a 4 días No llega $40.000, 7 a 12 días $26.000, 10 a 20 días\nTodas las tarifas son estimadas. Ninguna transportadora publica precios desde Puerto Leguízamo. Te confirmamos el valor exacto por WhatsApp antes de enviar, y si cambia, decides si sigues.\nLa pulpa viaja congelada\nVa en termos de icopor de hasta 15 kg, que la mantienen congelada unas 48 horas. Cada termo cuesta $30.000 y se suma al envío. Por eso la pulpa solo va por las rutas que llegan antes de que se acabe el frío. Si a tu municipio no llega ninguna, la tienda te lo dice antes de pedir.\nAl recibirla, guárdala de inmediato en el congelador.\nEl vino\nSolo lo vendemos a mayores de 18 años. Si sale del Putumayo, viaja con tornaguía, el permiso de la Gobernación para mover licor entre departamentos. La tramita la asociación antes de despacharlo.\nCómo pagas\nLo acordamos por WhatsApp cuando confirmamos el pedido. Hoy no pagas nada. No hay pago contra entrega.\nSi se demora\nEscríbenos y te decimos dónde va. Si pasan 30 días calendario y no te ha llegado, puedes cancelar el pedido y te devolvemos todo en máximo 15 días calendario.",
+        "visto": 1765256400000
+      },
+      {
+        "huella": "808dc6ca4d988f9766beda0623d9d7471e261c0ff495cf66005c61745533aec4",
+        "documento": "terminos",
+        "version": "1 de enero de 2026",
+        "texto": "terminos\nPrimer párrafo de terminos con un enlace & más.\nUno\nDos <tres> \"cuatro\" 'cinco'",
+        "visto": 1797433204000
+      },
+      {
+        "huella": "9e1f3e372c738e20a9a9bfc3266ead2208684ac5762c8b43561a354d9a12122a",
+        "documento": "datos",
+        "version": "1 de enero de 2026",
+        "texto": "datos\nPrimer párrafo de datos con un enlace & más.\nUno\nDos <tres> \"cuatro\" 'cinco'",
+        "visto": 1797433204000
+      }
+    ]
+  }
+}

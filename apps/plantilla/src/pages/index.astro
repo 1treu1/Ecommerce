@@ -1,0 +1,114 @@
+---
+// El inicio del diseño neutro: quién es la tienda, sus productos por sección y cómo se compra. Es una base para ver
+// que el núcleo funciona: cada tienda arma el suyo con las piezas (src/components/piezas) y su propia idea.
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import Foto from '../components/Foto.astro';
+import { DatosParaGoogle, Precio } from '../components/piezas';
+import { fondoDe, todos } from '../modulos/catalogo/astro';
+import { pago } from '../modulos/pedidos';
+import { negocio } from '../negocio';
+
+const productos = await todos();
+// Las secciones en el orden de su primer producto. Sin sección, van juntos al final.
+const secciones = [...new Set(productos.map((p) => p.data.seccion))].sort((a, b) => Number(!a) - Number(!b));
+const titulo = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : secciones.length > 1 ? 'Otros' : 'Los productos');
+const pasos = [
+  ['Escoge', 'Elige el tamaño y cuántos. Todo queda en el carrito, en este celular.'],
+  ['Mira el envío', `Escribe tu municipio: ves cómo te llega, cuánto cuesta y cuándo, antes de pedir. Sale de ${negocio.origen.nombre}.`],
+  ['Pide por WhatsApp', `El pedido llega escrito a nuestro WhatsApp. ${pago.enElCarrito}`],
+];
+---
+
+<Base titulo={negocio.buscadores.tituloInicio}>
+  <DatosParaGoogle slot="head" inicio />
+  <Encabezado class="pt-3" />
+
+  <main id="contenido">
+    <section class="portada px-margen" aria-labelledby="nombre">
+      <h1 id="nombre" class="text-titulo">{negocio.nombre}</h1>
+      <p class="max-w-[40ch] pt-5 text-guia leading-snug">{negocio.descripcion}</p>
+      <a class="boton mt-8" href="#productos">Ver los productos</a>
+    </section>
+
+    <section id="productos" class="flex flex-col gap-16 px-margen pt-[var(--aire)]" aria-label="Productos">
+      {
+        secciones.map((s) => (
+          <div>
+            <h2 class="text-titulo">{titulo(s)}</h2>
+            <ul class="rejilla pt-8">
+              {productos
+                .filter((p) => p.data.seccion === s)
+                .map((p, i) => (
+                  <li>
+                    <a href={`/producto/${p.id}/`} class="tarjeta group">
+                      <div class="cuadro" style={`background:${fondoDe(p)}`}>
+                        <Foto src={p.data.fotos[0].src} alt="" sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw" prioridad={i === 0} />
+                      </div>
+                      <h3 class="pt-4 text-guia">{p.data.nombre}</h3>
+                      <p class="pt-1 leading-snug">{p.data.resumen}</p>
+                      <Precio class="pt-2 font-semibold" producto={p} />
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="px-margen py-[var(--aire)]" aria-labelledby="como">
+      <h2 id="como" class="text-titulo">Cómo se compra</h2>
+      <ol class="pasos pt-8">
+        {
+          pasos.map(([nombre, texto], i) => (
+            <li class="bg-card p-6 text-card-foreground">
+              <p class="text-guia font-semibold">
+                {i + 1}. {nombre}
+              </p>
+              <p class="pt-2 leading-snug">{texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </main>
+
+  <Pie fotos />
+</Base>
+
+<style>
+  .portada {
+    padding-top: clamp(3rem, 12vh, 8rem);
+  }
+  .rejilla {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+  .cuadro {
+    aspect-ratio: 1;
+    overflow: clip;
+  }
+  .cuadro :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--salida);
+  }
+  .cuadro :global(img[src$='.svg']) {
+    object-fit: contain;
+    padding: 8%;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tarjeta:hover .cuadro :global(img) {
+      transform: scale(1.03);
+    }
+  }
+  .pasos {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+</style>

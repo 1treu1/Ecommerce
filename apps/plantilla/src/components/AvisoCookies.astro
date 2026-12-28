@@ -1,0 +1,41 @@
+---
+// Los anuncios (negocio.modulos.anuncios): el aviso de cookies y Google Tag Manager, juntos. Sin anuncios o sin su ID no
+// sale nada, ni el aviso ni su código: la tienda no pone cookies que haya que aceptar. Con anuncios, Google y Meta no
+// cargan nada hasta el «sí», y «Aceptar» y «Rechazar» se ven iguales. La decisión queda en este navegador
+// (`<slug>-anuncios`) y se cambia desde /politicas/cookies/.
+import { negocio } from '../negocio';
+
+const gtm = negocio.modulos.anuncios ? negocio.medicion.googleTagManager : '';
+---
+
+{
+  gtm && (
+    <section
+      class="fixed inset-x-0 bottom-0 z-40 grid gap-3 border-t border-foreground/20 bg-card px-margen pt-4 pb-5 text-chico text-card-foreground md:inset-x-auto md:right-5 md:bottom-5 md:max-w-[30rem] md:border md:p-5"
+      aria-labelledby="aviso-anuncios"
+      hidden
+      data-anuncios={gtm}
+      data-memoria={negocio.slug}
+    >
+      <h2 id="aviso-anuncios" class="font-semibold">
+        Cookies de los anuncios
+      </h2>
+      <p>
+        Con tu permiso, Google y Meta ponen cookies para saber qué anuncio te trajo. Sin él no cargamos nada suyo, y la tienda funciona igual.{' '}
+        <a class="enlace" href="/politicas/cookies/">
+          Cómo las usamos
+        </a>
+      </p>
+      {/* Del mismo tamaño y del mismo color: rechazar no puede costar más que aceptar. */}
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" class="boton" data-decision="si">
+          Aceptar
+        </button>
+        <button type="button" class="boton" data-decision="no">
+          Rechazar
+        </button>
+      </div>
+    </section>
+  )
+}
+{gtm && <script>import '../scripts/anuncios.ts';</script>}

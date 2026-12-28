@@ -1,0 +1,55 @@
+{
+  "nombre": "Orden en Casa",
+  "slug": "orden-en-casa",
+  "descripcion": "Tienda inventada para probar la plantilla: un especiero giratorio y un tendedero de pared, con envío gratis a todo el país. No vende nada.",
+  "buscadores": { "marca": "Orden en Casa", "tituloInicio": "Orden en Casa: especiero giratorio y tendedero de pared, desde Bogotá" },
+  "origen": { "codigo": "11001", "nombre": "Bogotá" },
+  "vendedor": {
+    "tipo": "sociedad",
+    "nombre": "Organizadores de Ensayo S. A. S.",
+    "nit": "999999990-9",
+    "direccion": "Calle de ensayo # 1-2",
+    "ciudad": "Bogotá, D. C.",
+    "correo": "hola@orden-en-casa.example",
+    "notificaciones": "las-mismas"
+  },
+  "pagos": { "formas": ["contra-entrega"], "medios": ["efectivo", "Nequi"] },
+  "datosPersonales": { "responsable": "La gerencia", "correo": "datos@orden-en-casa.example" },
+  "envios": {
+    "domicilio": { "empresa": "Envío gratis", "detalle": "A tu puerta en Bogotá", "precio": 0, "dias": [2, 4] },
+    "nacional": { "empresa": "Envío gratis", "detalle": "Por transportadora, a todo el país", "precio": 0, "dias": [3, 5] }
+  },
+  "productos": [
+    {
+      "id": "especiero",
+      "nombre": "Especiero giratorio",
+      "resumen": "Gira para alcanzar cada frasco sin sacar los demás. Mide 22 cm de alto.",
+      "presentaciones": [
+        { "contenido": 1, "unidad": "unidad", "precio": 89900, "peso": 1800 },
+        { "contenido": 2, "unidad": "unidad", "precio": 149900, "peso": 3600 }
+      ],
+      "conservacion": "seco",
+      "permiso": "no-necesita",
+      "ficha": { "Alto": "22 cm" },
+      "texto": "Producto inventado para probar la plantilla.",
+      "muestra": true
+    },
+    {
+      "id": "tendedero",
+      "nombre": "Tendedero de pared",
+      "resumen": "Se abre para secar la ropa y se recoge contra la pared. Mide 80 cm de largo.",
+      "presentaciones": [
+        { "contenido": 1, "unidad": "unidad", "precio": 119900, "peso": 2400 },
+        { "contenido": 2, "unidad": "unidad", "precio": 199900, "peso": 4800 }
+      ],
+      "conservacion": "seco",
+      "permiso": "no-necesita",
+      "ficha": { "Largo": "80 cm" },
+      "texto": "Producto inventado para probar la plantilla.",
+      "muestra": true
+    }
+  ],
+  "fuentes": [
+    { "dato": "Todos los datos", "valor": "Inventados", "origen": "El ensayo del inventario (specs/003-plantilla/inventario.md)", "fecha": "2026-12-16" }
+  ]
+}

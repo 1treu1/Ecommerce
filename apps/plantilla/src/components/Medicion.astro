@@ -1,0 +1,10 @@
+---
+// La medición propia (negocio.modulos.medicion): cuenta las visitas sin cookies (src/scripts/medicion.ts). Lo de
+// Cloudflare lo agrega Cloudflare solo. Google Tag Manager va con los anuncios, en src/components/AvisoCookies.astro.
+import { negocio } from '../negocio';
+
+const propia = negocio.modulos.medicion;
+---
+
+{/* Pesa poco y empieza cuando la página ya se ve. */}
+{propia && <script>import '../scripts/medicion.ts';</script>}

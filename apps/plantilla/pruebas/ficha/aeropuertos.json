@@ -1,0 +1,11 @@
+{
+  "fuente": "Lista corta para la tienda de muestra, con las coordenadas de la DIVIPOLA (DANE)",
+  "lista": [
+    {"codigo": "91001", "nombre": "Leticia", "departamento": "Amazonas", "lon": -69.942, "lat": -4.199},
+    {"codigo": "05001", "nombre": "Medellín", "departamento": "Antioquia", "lon": -75.582, "lat": 6.247},
+    {"codigo": "08001", "nombre": "Barranquilla", "departamento": "Atlántico", "lon": -74.816, "lat": 10.978},
+    {"codigo": "11001", "nombre": "Bogotá", "departamento": "D. C.", "lon": -74.107, "lat": 4.649},
+    {"codigo": "88001", "nombre": "San Andrés", "departamento": "San Andrés y Providencia", "lon": -81.707, "lat": 12.578},
+    {"codigo": "76001", "nombre": "Santiago de Cali", "departamento": "Valle del Cauca", "lon": -76.521, "lat": 3.414}
+  ]
+}

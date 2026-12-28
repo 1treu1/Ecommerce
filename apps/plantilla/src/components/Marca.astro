@@ -1,0 +1,14 @@
+---
+// Los colores, el margen y el peso de los títulos de la marca (src/data/marca.ts), como variables de CSS en :root.
+// Lo usan la tienda (Base.astro) y el panel. Los estilos (src/styles/global.css) solo usan estos nombres.
+import { marca } from '../data/marca';
+
+const variables = [
+  ...Object.entries(marca.colores).map(([nombre, color]) => `--${nombre}: ${color};`),
+  `--margen: ${marca.margen};`,
+  `--peso-titulo: ${marca.letras.titulo.pesos[0]};`,
+].join(' ');
+---
+
+<style is:inline set:html={`:root { ${variables} }`} />
+<meta name="theme-color" content={marca.colores.primary} />

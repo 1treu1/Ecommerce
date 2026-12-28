@@ -1,0 +1,239 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { Snowflake, Truck, Undo2, Wallet } from '@lucide/astro';
+import IconoWhatsApp from '../../components/IconoWhatsApp.tsx';
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import Pie from '../../components/Pie.astro';
+import Foto from '../../components/Foto.astro';
+import { DatosParaGoogle, ElegirPresentacion, Galeria, ListaPrecios, Precio } from '../../components/piezas';
+import {
+  escribirnos,
+  fondoDe,
+  fotoReal,
+  leyendasAlcohol,
+  paraCatalogo,
+  productoEnGoogle,
+  retractoDe,
+  todos,
+  type Producto,
+} from '../../modulos/catalogo/astro';
+import { pago } from '../../modulos/pedidos';
+import { tituloDe } from '../../modulos/seo';
+import { negocio } from '../../negocio';
+
+export async function getStaticPaths() {
+  const lista = await todos();
+  return lista.map((p) => ({ params: { slug: p.id }, props: { p, otros: lista.filter((x) => x.id !== p.id) } }));
+}
+
+interface Props {
+  p: Producto;
+  otros: Producto[];
+}
+const { p, otros } = Astro.props;
+const { Content } = await render(p);
+const { nombre, resumen, descripcion = resumen, ficha, conservacion } = p.data;
+const { soloMayores } = paraCatalogo(p);
+const retracto = retractoDe(p);
+const frio = conservacion === 'congelado' ? negocio.frio : null;
+/** Por qué no tiene retracto, en palabras (Ley 1480, artículo 47). */
+const sinRetracto = { perecedero: 'Por ser perecedero', 'a-la-medida': 'Por ser hecho a la medida', 'uso-personal': 'Por ser de uso personal' };
+// Al compartir el enlace se ve una foto real, en JPEG (WhatsApp y Facebook no leen dibujos SVG).
+const real = fotoReal(p);
+const compartir = real && (await getImage({ src: real.src, format: 'jpeg', width: 1200 }));
+
+const promesas = [
+  { icono: Truck, texto: 'El envío depende de tu municipio y lo ves antes de pedir.', href: '/politicas/envios/', enlace: 'Cómo enviamos' },
+  ...(frio ? [{ icono: Snowflake, texto: `Viaja con frío, solo por las rutas que llegan en menos de ${frio.horas} horas.` }] : []),
+  { icono: Wallet, texto: pago.enElCarrito },
+  retracto === true
+    ? { icono: Undo2, texto: 'Tienes 5 días hábiles para devolverlo cerrado.', href: '/politicas/cambios/', enlace: 'Cómo se hace' }
+    : {
+        icono: Undo2,
+        texto: `${sinRetracto[retracto]} no tiene retracto. Si llega dañado o con un defecto, mándanos una foto y lo resolvemos.`,
+        href: '/politicas/cambios/',
+        enlace: 'Ver la política',
+      },
+  // Sin número todavía (la tienda en prueba), no se ofrece.
+  ...(negocio.whatsapp
+    ? [{ icono: 'whatsapp', texto: '¿Tienes una duda?', href: escribirnos(`Hola, tengo una pregunta sobre ${nombre}.`), enlace: 'Escríbenos por WhatsApp' }]
+    : []),
+];
+---
+
+{/* Si no está listo (de muestra, sin foto real o sin su permiso), se puede pedir, pero no sale en Google ni en el mapa del sitio. */}
+<Base
+  titulo={tituloDe(nombre)}
+  descripcion={descripcion}
+  imagen={compartir ? compartir.src : undefined}
+  imagenAlt={real?.alt}
+  tipo="product"
+  indexar={productoEnGoogle(p)}
+>
+  <DatosParaGoogle slot="head" producto={p} />
+
+  <div class="ficha">
+    <Encabezado class="cabeza" />
+
+    <main id="contenido" class="contents">
+      <div class="lado">
+        <Galeria producto={p} />
+      </div>
+
+      <div class="detalle">
+        <section class="flex flex-col gap-6" aria-labelledby="nombre">
+          <div>
+            <h1 id="nombre" class="text-titulo">{nombre}</h1>
+            <p class="pt-4 text-guia leading-snug">{resumen}</p>
+          </div>
+          {
+            soloMayores && (
+              <p class="leyenda">
+                {leyendasAlcohol.map((l) => (
+                  <span class="block">{l}</span>
+                ))}
+              </p>
+            )
+          }
+          <ElegirPresentacion producto={p} />
+          <ul class="flex flex-col gap-3 pt-2">
+            {
+              promesas.map(({ icono: Icono, texto, href, enlace }) => (
+                <li class="flex items-start gap-3 leading-snug">
+                  {Icono === 'whatsapp' ? (
+                    <IconoWhatsApp className="mt-px size-6 shrink-0" />
+                  ) : (
+                    <Icono size={24} stroke-width={2} class="mt-px shrink-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    {texto}{' '}
+                    {href && (
+                      <a class="enlace" href={href}>
+                        {enlace}
+                      </a>
+                    )}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="como-es">
+          <h2 id="como-es" class="sube text-titulo">Cómo es</h2>
+          <div class="sube prosa pt-5" style="--i:1"><Content /></div>
+        </section>
+
+        <section aria-labelledby="detalles">
+          <h2 id="detalles" class="sube text-titulo">Detalles</h2>
+          <dl class="sube grid gap-1 pt-6" style="--i:1">
+            <div class="grid gap-x-6 bg-secondary px-4 py-3 sm:grid-cols-[10rem_1fr]">
+              <dt class="font-semibold">Presentaciones</dt>
+              <ListaPrecios como="dd" producto={p} />
+            </div>
+            {
+              Object.entries(ficha).map(([dato, valor]) => (
+                <div class="grid gap-x-6 bg-secondary px-4 py-3 sm:grid-cols-[10rem_1fr]">
+                  <dt class="font-semibold">{dato}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))
+            }
+            {/* Ley 1480, art. 50 lit. b (Ley 2439 de 2024): si hay imágenes, se indica su escala. */}
+            <div class="grid gap-x-6 bg-secondary px-4 py-3 sm:grid-cols-[10rem_1fr]">
+              <dt class="font-semibold">Fotos</dt>
+              <dd>De referencia, no están a escala. Lo que trae cada presentación es lo que dice arriba.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="otros">
+          <h2 id="otros" class="sube text-titulo">También en la tienda</h2>
+          <ul class="flex flex-col gap-5 pt-7">
+            {
+              otros.map((o, i) => (
+                <li class="sube" style={`--i:${i}`}>
+                  <a href={`/producto/${o.id}/`} class="group flex items-center gap-5">
+                    <div class="cuadro size-24 shrink-0" style={`background:${fondoDe(o)}`}>
+                      <Foto src={o.data.fotos[0].src} alt="" sizes="6rem" />
+                    </div>
+                    <div>
+                      <h3>{o.data.nombre}</h3>
+                      <Precio class="pt-1" producto={o} />
+                    </div>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <Pie />
+</Base>
+
+<style>
+  .cuadro {
+    overflow: clip;
+  }
+  .cuadro :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .prosa :global(p) {
+    max-width: 62ch;
+  }
+  .cuadro :global(img[src$='.svg']) {
+    object-fit: contain;
+    padding: 6%;
+  }
+  .leyenda {
+    border-left: 4px solid var(--primary);
+    padding-left: 0.9rem;
+    font-weight: 600;
+  }
+  .detalle {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4.5rem, 7vw, 7rem);
+    padding: 2rem var(--margen) 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .group .cuadro :global(img) {
+      transition: transform 500ms var(--salida);
+    }
+    .group:hover .cuadro :global(img) {
+      transform: scale(1.06);
+    }
+  }
+  @media (min-width: 64rem) {
+    .ficha {
+      display: grid;
+      grid-template-columns: 47vw minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+    .ficha > :global(.cabeza) {
+      grid-area: 1 / 2;
+      padding-top: 0.75rem;
+      padding-left: clamp(2.5rem, 4.5vw, 4.5rem);
+    }
+    .lado {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: start;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: 1.25rem 0 1.25rem 1.25rem;
+    }
+    .detalle {
+      grid-area: 2 / 2;
+      padding: clamp(2.5rem, 7vh, 5rem) var(--margen) 0 clamp(2.5rem, 4.5vw, 4.5rem);
+      max-width: 50rem;
+    }
+  }
+</style>

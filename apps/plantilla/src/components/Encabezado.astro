@@ -1,0 +1,38 @@
+---
+import { ShoppingBag } from '@lucide/astro';
+import { negocio } from '../negocio';
+import { BotonCarrito } from './piezas';
+
+interface Props {
+  class?: string;
+}
+const { class: clase } = Astro.props;
+const enlaces = [['/#productos', 'Productos'], ...(negocio.modulos.nosotros ? [['/nosotros/', 'Nosotros']] : []), ['/politicas/envios/', 'Envíos']];
+---
+
+<header class:list={['flex items-center justify-between gap-6 px-margen', clase]}>
+  {/* El nombre en la letra de los títulos hace de logo. Una tienda con logo propio lo pone aquí. */}
+  <a href="/" class="nombre block py-3" aria-label={`${negocio.nombre}, inicio`}>{negocio.nombre}</a>
+  <nav aria-label="Principal" class="flex items-center gap-[clamp(1rem,2vw,1.75rem)]">
+    {
+      enlaces.map(([href, texto]) => (
+        <a href={href} class="enlace hidden py-3 decoration-transparent hover:decoration-current md:block">
+          {texto}
+        </a>
+      ))
+    }
+    <BotonCarrito class="flex items-center gap-2 py-3 font-semibold">
+      <ShoppingBag size={20} stroke-width={2.25} aria-hidden="true" />
+    </BotonCarrito>
+  </nav>
+</header>
+
+<style>
+  .nombre {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+</style>

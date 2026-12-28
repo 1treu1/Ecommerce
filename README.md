@@ -13,6 +13,8 @@ npm run dev
 
 Abre la dirección que aparece: casi siempre es http://localhost:4321.
 
+**Para armar la tienda de otro negocio**, usa Node 24 y ejecuta `npm run nueva-tienda` desde esta carpeta. La tienda queda en su propia carpeta, al lado de esta, y en prueba. Consulta la [guía de la plantilla](apps/plantilla/README.md) y los [resultados de validación](specs/003-plantilla/ensayo/resultados.md).
+
 ## Lo más importante
 
 1. **Empieza por Mercado Libre y contenido propio en redes.** Una venta en Mercado Libre deja entre $13.600 y $37.400 en el ejemplo. Con anuncios y contraentrega, unos $6.200.
@@ -69,7 +71,7 @@ Abre la dirección que aparece: casi siempre es http://localhost:4321.
 | 📜 | [02 · Constitución](02-constitucion.md) | Reglas que no se negocian |
 | 🍒 | [03 · Prompt camu camu](03-prompt-camucamu.md) | Ejercicio: la tienda como plantilla para vender camu camu |
 | 🏭 | [04 · Prompt plantilla](04-prompt-plantilla.md) | El pedido: que la plantilla arme tiendas nuevas en minutos |
-| 🧩 | Plantilla: [inventario](specs/003-plantilla/inventario.md) · [spec](specs/003-plantilla/spec.md) | Qué sirve de camucamu, qué falta y cómo va a quedar. Aprobada el 16 de diciembre de 2026 |
+| 🧩 | Plantilla: [cómo se usa](apps/plantilla/README.md) · [inventario](specs/003-plantilla/inventario.md) · [spec](specs/003-plantilla/spec.md) · [plan](specs/003-plantilla/plan.md) · [tareas](specs/003-plantilla/tasks.md) | Qué sirve de camucamu, cómo quedó y cómo se arma una tienda. Spec aprobada el 16 de diciembre de 2026 |
 | 🎬 | [05 · Prompt videos](05-prompt-videos.md) | Videos con IA para agrocamucamu.com, y lo aprendido a la plantilla |
 | 🎯 | [Especificación](specs/001-hub-omnicanal/spec.md) | Qué hace el sistema |
 | 🤖 | [Matriz de automatización](specs/001-hub-omnicanal/matriz-automatizacion.md) | Qué se automatiza |

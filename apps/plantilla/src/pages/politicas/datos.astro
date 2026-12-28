@@ -1,0 +1,256 @@
+---
+// Política de tratamiento de datos (Ley 1581 de 2012; Decreto 1377 de 2013, hoy en el Decreto 1074 de 2015, art.
+// 2.2.2.25.3.1 sobre su contenido). Se acepta con su propia casilla al pedir y el Worker guarda el texto exacto
+// de esta versión. Se arma con la ficha: quién vende, quién atiende los datos, qué módulos están encendidos, si hay alcohol.
+// Plazos: src/modulos/legal/plazos.ts. No es asesoría jurídica: cada tienda la hace revisar por un abogado.
+import Texto from '../../layouts/Texto.astro';
+import { servicios } from '../../data/envios';
+import { deLasPromociones } from '../../data/textos';
+import { falta } from '../../modulos/base';
+import { enLista, loQueVende, vendedor } from '../../modulos/catalogo/astro';
+import { avisoDePrivacidad, CONSERVAR, TIPOS } from '../../modulos/legal';
+import { negocio } from '../../negocio';
+
+const { alcohol } = await loQueVende();
+const { promociones, fotosDesdeElPanel } = negocio.modulos;
+const { responsable, correo } = negocio.datosPersonales;
+const transporte = enLista(servicios.filter((s) => s.activo && s.cobertura !== 'origen').map((s) => s.empresa));
+
+const avisoPedido = avisoDePrivacidad(negocio.vendedor, negocio.whatsapp, 'pedido');
+const avisoSolicitud = avisoDePrivacidad(negocio.vendedor, negocio.whatsapp, 'solicitud');
+
+const anuncios = negocio.modulos.anuncios && !!negocio.medicion.googleTagManager;
+const { cloudflare } = negocio.medicion;
+const propia = negocio.modulos.medicion;
+// Para qué no se usa la prueba de lo que autorizaste: solo se nombra lo que la tienda tiene encendido.
+const paraNadaMas = [propia && 'medir visitas', promociones && 'promociones'].filter(Boolean);
+const mide = anuncios
+  ? 'Además usamos Google Tag Manager, que cuenta las visitas y mide los anuncios.'
+  : cloudflare
+    ? 'Además, Cloudflare Web Analytics cuenta las visitas, también sin cookies.'
+    : '';
+---
+
+<Texto
+  titulo="Política de datos personales"
+  resumen="Qué datos te pedimos, para qué los usamos, quién los ve, cuánto los guardamos y cómo los consultas o borras."
+  documento="datos"
+>
+  <h2>Quién responde por tus datos</h2>
+  <p>
+    {vendedor.nombre}, NIT {vendedor.nit}, {vendedor.tipoEnPalabras}, en {vendedor.direccion}, {vendedor.ciudad}. Correo: {vendedor.correo}. WhatsApp: {
+      vendedor.whatsapp
+    }. Responde por el tratamiento de tus datos (Ley 1581 de 2012 y Decreto 1377 de 2013, hoy en el Decreto 1074 de 2015).
+  </p>
+  <p>
+    Persona o área que atiende tus consultas y reclamos sobre datos:{' '}
+    {
+      falta(responsable)
+        ? `por confirmar. Mientras tanto, las atiende ${vendedor.nombre} por los canales de «Cómo lo pides».`
+        : `${responsable}${falta(correo) ? '' : ` (${correo})`}.`
+    }
+  </p>
+
+  <h2>Qué datos te pedimos y para qué</h2>
+  <ul>
+    <li>
+      <strong>Para tu pedido:</strong> tu nombre, celular, municipio, dirección (si el envío llega a tu puerta), las indicaciones que nos dejes y lo que compras{
+        alcohol && ' y, si compras algo con alcohol, que confirmaste tener 18 años o más'
+      }. Los usamos para confirmar el pedido, cobrarlo, enviarlo, avisarte cómo va, atender cambios, devoluciones y garantías,{
+        alcohol && ' tramitar la tornaguía de lo que lleva alcohol cuando sale del departamento,'
+      } y llevar las cuentas que exige la ley. Cuando registramos tu pago guardamos el medio, el valor y la referencia, nunca claves ni datos de tarjetas.
+    </li>
+    <li>
+      <strong>Para probar lo que autorizaste:</strong> cuando marcas una casilla guardamos qué casilla fue, su texto exacto, la versión de la política que estaba
+      publicada, la fecha y la hora, la dirección IP desde la que pediste y el tipo de navegador. La ley nos pide poder demostrar tu autorización, y para eso es este
+      registro, que también nos sirve por seguridad. No lo usamos para nada más{paraNadaMas.length ? `: ni para ${paraNadaMas.join(' ni para ')}` : ''}. Lleva
+      un sello que permite ver si alguien lo cambió.
+    </li>
+    <li>
+      <strong>Para tus peticiones, quejas y reclamos:</strong> tu nombre, tu celular o correo, el número del pedido y lo que nos cuentas, para responderte en los
+      plazos de ley.
+    </li>
+    {
+      promociones && (
+        <li>
+          <strong>Para {deLasPromociones.para}:</strong> solo si marcaste esa casilla, que es opcional. Te escribimos de lunes a viernes de 7:00 a. m. a 7:00 p.
+          m. o los sábados de 8:00 a. m. a 3:00 p. m., nunca domingos ni festivos, y máximo una vez al día (Ley 2300 de 2023). Para no recibir más, responde
+          «BAJA» o pídelo como dice «Cómo lo pides»: queda anotado y te dejamos de escribir.
+        </li>
+      )
+    }
+    <li>
+      <strong>Si eres parte del equipo de la tienda:</strong> tu nombre, tu correo, tu rol y lo que haces en el panel, para darte acceso y por seguridad.
+    </li>
+  </ul>
+  <p>No pedimos datos sensibles (como salud, religión u opiniones) ni datos de niños: la tienda vende solo a mayores de edad.</p>
+
+  <h2>Quién los ve</h2>
+  <p>
+    Las personas que atienden la tienda, cada una con su propia cuenta y solo lo que su tarea necesita: quien despacha ve los datos de envío de los pedidos
+    confirmados; quien vende ve los pedidos y las peticiones; solo los encargados pueden buscar, entregar o borrar los datos de una persona. Cada vez que
+    alguien consulta o cambia algo, queda anotado.
+  </p>
+  <p>
+    Fuera de la tienda los compartimos solo para cumplirte: con la empresa que lleva tu pedido{transporte && ` (${transporte})`}{
+      alcohol && ' y con la gobernación del departamento cuando lo que lleva alcohol necesita tornaguía'
+    }. Usamos WhatsApp para hablar contigo y Cloudflare para tener la página y guardar los pedidos; esas empresas pueden tener sus servidores fuera de Colombia,
+    con niveles de protección adecuados. No vendemos ni alquilamos tus datos.
+  </p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Una tarea automática revisa cada día estos plazos. «Anonimizar» es borrar tu nombre, celular, dirección y correo, y dejar solo las cifras.</p>
+  <ul>
+    <li>Un pedido que nunca se confirmó se borra a los {CONSERVAR.pedidoSinConfirmarDias} días, con el registro de lo que autorizaste.</li>
+    <li>Un pedido cancelado se anonimiza {CONSERVAR.canceladoAnos} años después de cancelado.</li>
+    <li>
+      Un pedido vendido se guarda {CONSERVAR.ventaAnos} años desde su último movimiento (la entrega, la devolución o el reembolso): es el tiempo que la ley pide conservar
+      la prueba de una venta (Código de Comercio, artículo 60; Ley 1480, artículo 50). Después se anonimiza.
+    </li>
+    <li>
+      Las peticiones, quejas, reclamos y solicitudes de datos se anonimizan {CONSERVAR.solicitudAnos} años después de respondidas, o cuando se anonimice el pedido
+      vendido al que se refieran.
+    </li>
+    <li>
+      El registro de lo que autorizaste se guarda mientras guardemos el pedido o la solicitud a la que se refiere{
+        promociones ? `; si retiraste las promociones, ese retiro se guarda ${CONSERVAR.retiroAnos} años` : ''
+      }. Al anonimizarlo se borran tu nombre, tu celular, la IP y el navegador, y queda solo la prueba sin datos tuyos.
+    </li>
+    <li>El registro de lo que hace el equipo en el panel se borra a los {CONSERVAR.actividadAnos} años.</li>
+    <li>
+      Lo que se borra puede seguir hasta {CONSERVAR.copiasDias} días en las copias de recuperación de Cloudflare, que no se pueden apagar, y después desaparece.
+    </li>
+    <li>Si pides que borremos tus datos, lo hacemos salvo lo que la ley nos obligue a conservar, y te decimos qué y por qué.</li>
+  </ul>
+
+  <h2>Tus derechos</h2>
+  <p>La Ley 1581 de 2012 te permite, gratis:</p>
+  <ul>
+    <li>conocer los datos que tenemos de ti y recibirlos en un archivo;</li>
+    <li>corregirlos o actualizarlos;</li>
+    <li>pedir la prueba de que nos autorizaste;</li>
+    <li>saber para qué los hemos usado;</li>
+    <li>retirar tu autorización o pedir que los borremos, cuando no haya un deber legal de guardarlos;</li>
+    <li>quejarte ante la <a href="https://www.sic.gov.co/" rel="noopener">Superintendencia de Industria y Comercio</a>, después de habernos escrito.</li>
+  </ul>
+
+  <h2>Cómo lo pides</h2>
+  <p>
+    <a href="/reclamos/">Radica tu solicitud aquí</a> (en «Sobre mis datos personales»), escríbenos al correo {vendedor.correo} o por WhatsApp al {
+      vendedor.whatsapp
+    }. Te damos un número con fecha y hora. Si es una consulta, respondemos en máximo {TIPOS['datos-consulta'].dias} días hábiles; si es un reclamo (corregir, borrar
+    o retirar la autorización), en máximo {TIPOS['datos-supresion'].dias}. Si necesitamos más tiempo, te avisamos antes de que venza y te decimos por qué (la
+    ley permite 5 días hábiles más en las consultas y 8 en los reclamos). Con el radicado te damos un enlace para ver en qué va.
+  </p>
+  <p>Para atenderte rápido, cuéntanos:</p>
+  <ul>
+    <li>tu nombre y un celular o correo para responderte;</li>
+    <li>qué quieres (consultar, corregir, borrar o retirar la autorización) y, si es un reclamo, los hechos;</li>
+    <li>los documentos que quieras hacer valer, si los tienes.</li>
+  </ul>
+  <p>
+    Para protegerte, podemos pedirte que confirmes que eres tú (por ejemplo, escribiendo desde el mismo celular del pedido). Si a un reclamo le falta algo, te
+    lo pedimos dentro de los 5 días siguientes; si pasan 2 meses sin que nos respondas, entendemos que desististe. Mientras resolvemos un reclamo, tus datos
+    quedan marcados como «reclamo en trámite» (lo hacemos en máximo 2 días hábiles). Consultar tus datos es gratis, al menos una vez cada mes y cada vez que
+    esta política cambie de fondo.
+  </p>
+
+  <h2>Cómo los cuidamos</h2>
+  <p>
+    Los pedidos se guardan cifrados en Cloudflare. Al panel de la tienda solo se entra con correo, clave y un código que cambia cada 30 segundos en el celular
+    de cada persona, y cada una ve solo lo que su tarea necesita.{
+      fotosDesdeElPanel && ' Las fotos que se suben al panel se guardan sin los datos ocultos de la cámara.'
+    } Si hubiera un incidente de seguridad que ponga en riesgo tus datos, lo informamos a la Superintendencia de Industria y Comercio y te avisamos.
+  </p>
+
+  <h2>El aviso que ves al pedir</h2>
+  <p>Junto a las casillas del pedido:</p>
+  <blockquote>{avisoPedido}.</blockquote>
+  <p>Junto a la casilla del formulario de peticiones, quejas y reclamos:</p>
+  <blockquote>{avisoSolicitud}.</blockquote>
+
+  <h2>En esta página</h2>
+  <p>
+    Tu carrito se guarda en tu propio celular o computador, no en nuestros sistemas. No usamos cookies de publicidad ni de seguimiento: los detalles están en <a
+      href="/politicas/cookies/">Cookies</a
+    >.
+  </p>
+
+  {
+    propia ? (
+      <>
+        <h2 id="visitas">Cómo medimos las visitas</h2>
+        <p>
+          Para saber qué sirve en la tienda y qué no, contamos las visitas con una herramienta propia, sin cookies y sin saber quién eres. Por cada página que
+          abres guardamos:
+        </p>
+        <ul>
+          <li>la página, la fecha y la hora, y de qué sitio o anuncio llegaste;</li>
+          <li>la ciudad, la región y el país aproximados, que Cloudflare estima por tu conexión (no usamos el GPS de tu celular);</li>
+          <li>si usas celular, tableta o computador, el navegador y el sistema a grandes rasgos, el idioma y el tamaño de la pantalla;</li>
+          <li>cuánto tiempo miras la página, hasta dónde bajas, qué botones tocas (por su nombre) y por dónde pasa el mouse, en una cuadrícula.</li>
+        </ul>
+        <p>
+          No guardamos tu dirección IP ni lo que escribes en los campos. Para saber cuántas personas distintas nos visitan en un día usamos una huella que
+          cambia cada día y no permite saber quién eres. Mientras la pestaña está abierta, tu navegador guarda un número al azar que se borra al cerrarla. Estos
+          datos se guardan en Cloudflare, los ve solo la tienda y se borran a los 400 días. {mide}
+        </p>
+        <p>
+          Si tu navegador pide no ser rastreado (Global Privacy Control o Do Not Track), no medimos tus visitas. También puedes apagarlo aquí, para este
+          navegador:
+        </p>
+        <p class="no-medir" hidden>
+          <button type="button" class="boton boton-acento" data-no-medir />
+          <span class="block pt-2 text-chico" data-estado aria-live="polite" />
+        </p>
+      </>
+    ) : (
+      <p>{mide || 'No usamos herramientas que sigan lo que haces.'}</p>
+    )
+  }
+
+  <h2>Desde cuándo rige</h2>
+  <p>
+    Esta versión rige desde la fecha de arriba. Las bases de datos de la tienda se mantienen mientras la tienda funcione, con los plazos de «Cuánto tiempo los
+    guardamos». Si cambiamos esta política, publicamos aquí la nueva versión con su fecha, las anteriores siguen en <a href="/politicas/versiones/"
+      >Versiones anteriores</a
+    > y, si cambia para qué usamos tus datos, te pediremos de nuevo tu autorización.
+  </p>
+</Texto>
+
+<script>
+  // Apagar o volver a prender la medición propia en este navegador (src/scripts/medicion.ts lo respeta).
+  const caja = document.querySelector<HTMLElement>('.no-medir');
+  const boton = caja?.querySelector<HTMLButtonElement>('[data-no-medir]');
+  const estado = caja?.querySelector<HTMLElement>('[data-estado]');
+  const leer = () => {
+    try {
+      return localStorage.getItem('no-medir') === '1';
+    } catch {
+      return false;
+    }
+  };
+  const pintar = (avisar = false) => {
+    if (!boton || !estado) return;
+    const apagada = leer();
+    boton.textContent = apagada ? 'Volver a medir mis visitas' : 'No medir mis visitas';
+    estado.textContent = apagada
+      ? 'Listo: en este navegador no medimos tus visitas.'
+      : avisar
+        ? 'Listo: volvimos a medir tus visitas, sin cookies.'
+        : 'Ahora medimos tus visitas, sin cookies.';
+  };
+  if (caja && boton) {
+    caja.hidden = false;
+    pintar();
+    boton.addEventListener('click', () => {
+      try {
+        if (leer()) localStorage.removeItem('no-medir');
+        else localStorage.setItem('no-medir', '1');
+      } catch {
+        // sin almacenamiento no se puede recordar la elección
+      }
+      pintar(true);
+    });
+  }
+</script>

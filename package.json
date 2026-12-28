@@ -1,0 +1,13 @@
+{
+  "name": "ecommerce",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "description": "La plantilla de tiendas y su generador. Cada tienda nueva queda en su propia carpeta, al lado de esta.",
+  "scripts": {
+    "nueva-tienda": "node herramientas/nueva-tienda/index.mjs",
+    "comparar": "node herramientas/nueva-tienda/comparar.mjs",
+    "test": "node --test \"herramientas/nueva-tienda/pruebas/*.test.mjs\""
+  }
+}

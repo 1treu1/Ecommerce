@@ -1,0 +1,330 @@
+@import 'tailwindcss';
+/* El servidor y las pruebas no se ven en la página: que una palabra suya no termine siendo un estilo. */
+@source not '../../pruebas';
+@source not '../../worker';
+@source not '../modulos/**/servidor';
+
+/* Los colores, las letras y el margen salen de la marca (src/data/marca.ts): Base.astro los escribe en :root.
+   Los nombres siguen a shadcn/ui: cualquier componente suyo que agregues toma estos colores. Aquí no va ningún color fijo. */
+:root {
+  /* Lo que se deriva de la marca: la sombra de lo que flota y el fondo de un campo con error. */
+  --sombra: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --error-suave: color-mix(in srgb, var(--destructive) 10%, var(--card));
+  --aire: clamp(5.5rem, 11vw, 10rem);
+  --salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --larga: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --font-sans: var(--fuente-texto);
+  --font-titulo: var(--fuente-titulo);
+  --spacing-margen: var(--margen);
+  --ease-salida: var(--salida);
+}
+
+@theme {
+  --text-*: initial;
+  --text-chico: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-base: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-guia: clamp(1.25rem, 1.12rem + 0.6vw, 1.5625rem);
+  --text-titulo: clamp(2.25rem, 1.7rem + 1.9vw, 3.375rem);
+  --radius-*: initial;
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.45;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  /* Títulos en la letra de títulos de la marca. Los nombres de producto, en la letra del texto. */
+  h1,
+  h2 {
+    font-family: var(--fuente-titulo);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    font-weight: var(--peso-titulo);
+    text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+  img,
+  svg {
+    display: block;
+  }
+  button,
+  summary,
+  select,
+  label {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Sobre el color principal, el foco va en el de acento. */
+  .sobre-primario :focus-visible {
+    outline-color: var(--accent);
+  }
+}
+
+@layer components {
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    transition:
+      transform 140ms var(--salida),
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+  .boton:active {
+    transform: scale(0.97);
+  }
+  .boton:disabled {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .boton-acento {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  /* El verde de WhatsApp, el único color que no es de la marca: se reconoce sin leer, y por eso solo lo lleva
+     la acción de escribir. Texto oscuro: con blanco no se lee. */
+  .boton-whatsapp {
+    background: #25d366;
+    color: #111b21;
+  }
+  .enlace {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .boton:not(:disabled):hover {
+      background: var(--foreground);
+      color: var(--background);
+    }
+    .boton-acento:not(:disabled):hover {
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .boton-whatsapp:not(:disabled):hover {
+      background: #1fb457;
+      color: #111b21;
+    }
+    .enlace:hover {
+      text-decoration-thickness: 0.14em;
+    }
+  }
+
+  .campo-texto {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: max(1rem, var(--text-base));
+    border-bottom: 2px solid var(--muted-foreground);
+  }
+  .campo-texto[aria-invalid='true'],
+  .campo-texto[data-invalid] {
+    background: var(--error-suave);
+    border-bottom-color: var(--destructive);
+  }
+  .campo-texto::placeholder {
+    color: var(--muted-foreground);
+  }
+}
+
+/* Deja ver el final de la página cuando la barra del carrito está abajo. */
+@media (max-width: 63.99rem) {
+  body:has([data-barra]) {
+    padding-bottom: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Cada parte de una sección llega por su lado. Sin JavaScript: lo mueve el propio desplazamiento. */
+  @supports (animation-timeline: view()) {
+    .sube {
+      animation: sube linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover calc(16% + var(--i, 0) * 3%);
+    }
+    .asienta {
+      overflow: clip;
+    }
+    .asienta > img,
+    .asienta > picture > img,
+    .asienta > .ventana > img,
+    .asienta > .ventana > picture > img {
+      animation: asienta linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+  @keyframes sube {
+    from {
+      opacity: 0;
+      transform: translateY(calc(1.75rem + var(--i, 0) * 0.75rem));
+    }
+  }
+  @keyframes asienta {
+    from {
+      transform: scale(1.1) translateY(-2%);
+    }
+    to {
+      transform: scale(1.02) translateY(2%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* El marco de las fotos puestas sobre la página: un paspartú con el pie adentro, como una foto impresa
+   sobre la mesa. La foto se recorta en su ventana, así el movimiento al pasar no tapa el marco. */
+.marco-foto {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 0.5rem 0.5rem 0.6rem;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 18px 34px -22px color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.marco-foto .ventana {
+  overflow: clip;
+}
+.marco-foto .ventana img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.marco-foto figcaption {
+  flex-shrink: 0; /* en un marco de alto fijo se achica la foto, no el pie */
+  padding-top: 0.5rem;
+  font-size: var(--text-chico);
+  line-height: 1.3;
+}
+
+/* Texto corrido: descripciones y políticas. */
+.prosa > * + * {
+  margin-top: 0.9em;
+}
+.prosa > h2:first-child {
+  padding-top: 0;
+}
+.prosa h2 {
+  padding-top: 1.6em;
+  font-size: var(--text-guia);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.prosa ul,
+.prosa ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  max-width: 62ch;
+  padding-left: 1.2em;
+}
+.prosa ul {
+  list-style: disc;
+}
+.prosa ol {
+  list-style: decimal;
+}
+.prosa li::marker {
+  font-variant-numeric: normal;
+}
+.prosa a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* En un celular las tablas anchas (tarifas, cookies) se corren de lado dentro de su caja, sin cortarse. */
+.prosa table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0 0.25rem;
+}
+.prosa th,
+.prosa td {
+  padding: 0.6rem 1rem;
+  background: var(--secondary);
+  text-align: left;
+}
+
+/* Al imprimir (o guardar en PDF) el resumen de un pedido: solo el contenido, sin encabezado ni pie. */
+@media print {
+  body > header,
+  header:has(+ main),
+  footer.pie,
+  .barra-carrito,
+  .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

@@ -1,0 +1,2 @@
+# Todos los archivos de texto con finales de línea LF, también en Windows: así git no marca cambios que nadie hizo.
+* text=auto eol=lf

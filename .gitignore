@@ -15,6 +15,7 @@ media/
 
 # Copias y grabaciones para comparar
 .respaldo/
+.ensayos/
 
 # Caché de Python de las herramientas
 __pycache__/

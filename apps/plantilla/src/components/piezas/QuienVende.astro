@@ -1,0 +1,85 @@
+---
+// Pieza «Quién vende»: el vendedor, las políticas, las PQR y el enlace a la SIC. La ley pide mostrarlos en todo
+// momento (Ley 1480 de 2011, artículo 50): va en el pie de cada página. Son dos bloques hermanos, «Políticas» y
+// «Quién vende», para que el diseño los acomode en su rejilla; `titulo` y `lista` son las clases de sus títulos y listas.
+import IconoInstagram from '../IconoInstagram.tsx';
+import IconoWhatsApp from '../IconoWhatsApp.tsx';
+import { falta } from '../../modulos/base';
+import { escribirnos, vendedor } from '../../modulos/catalogo/astro';
+import { negocio } from '../../negocio';
+
+interface Props {
+  titulo?: string;
+  lista?: string;
+}
+const { titulo, lista } = Astro.props;
+const politicas = [
+  ...(negocio.modulos.nosotros ? [['/nosotros/', 'Nosotros']] : []),
+  ['/politicas/envios/', 'Envíos'],
+  ['/politicas/cambios/', 'Cambios, devoluciones y retracto'],
+  ['/politicas/datos/', 'Datos personales'],
+  ['/politicas/cookies/', 'Cookies'],
+  ['/politicas/terminos/', 'Términos y condiciones'],
+  ['/reclamos/', 'Peticiones, quejas y reclamos'],
+];
+// "+57 300 123 4567", como se dicta.
+const celular = negocio.whatsapp.replace(/^57(\d{3})(\d{3})(\d{4})$/, '+57 $1 $2 $3');
+---
+
+<nav aria-labelledby="pie-politicas">
+  <h3 id="pie-politicas" class={titulo}>Políticas</h3>
+  <ul class={lista}>
+    {
+      politicas.map(([href, texto]) => (
+        <li>
+          <a class="enlace" href={href}>
+            {texto}
+          </a>
+        </li>
+      ))
+    }
+    <li><a class="enlace" href="https://www.sic.gov.co/" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+  </ul>
+</nav>
+
+<div>
+  <h3 class={titulo}>Quién vende</h3>
+  <ul class={lista}>
+    <li>{vendedor.nombre}, NIT {vendedor.nit}</li>
+    <li>{vendedor.direccion}, {vendedor.ciudad}</li>
+    {
+      !falta(negocio.vendedor.correo) && (
+        <li>
+          <a class="enlace" href={`mailto:${negocio.vendedor.correo}`}>
+            {negocio.vendedor.correo}
+          </a>
+        </li>
+      )
+    }
+    {
+      negocio.whatsapp && (
+        <li>
+          <a class="enlace red" href={escribirnos('Hola, les escribo desde la tienda.')} target="_blank" rel="noopener">
+            <IconoWhatsApp />
+            <span>
+              <span class="sr-only">WhatsApp </span>
+              {celular}
+            </span>
+          </a>
+        </li>
+      )
+    }
+    {
+      negocio.instagram && (
+        <li>
+          <a class="enlace red" href={`https://www.instagram.com/${negocio.instagram}/`} target="_blank" rel="noopener">
+            <IconoInstagram />
+            <span>
+              <span class="sr-only">Instagram de {negocio.nombre}, </span>@{negocio.instagram}
+            </span>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</div>

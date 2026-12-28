@@ -1,0 +1,37 @@
+---
+// Pieza «Datos para Google»: lo que leen los buscadores (JSON-LD). Va en el <head>: <DatosParaGoogle slot="head" … />.
+// Con `producto`: el producto solo, con el sku arriba y su precio de hoy (el Worker lo actualiza), y el camino desde el
+// inicio. Con `inicio`: la tienda y el sitio. Sin nada: la tienda.
+import { presentaciones, retractoDe, type Producto } from '../../modulos/catalogo/astro';
+import { comoJson, ldMigas, ldProducto, ldSitio, ldTienda } from '../../modulos/seo';
+
+interface Props {
+  producto?: Producto;
+  inicio?: boolean;
+}
+const { producto: p, inicio = false } = Astro.props;
+
+function delProducto(p: Producto) {
+  const { nombre, resumen, descripcion = resumen, fotos, disponible, marca, codigoDeBarras } = p.data;
+  return [
+    ldProducto({
+      slug: p.id,
+      nombre,
+      descripcion,
+      fotos: fotos.map((f) => ({ url: new URL(f.src.src, Astro.site).href, dibujo: f.src.format === 'svg' })),
+      retracto: retractoDe(p),
+      marca,
+      codigoDeBarras,
+      disponible,
+      presentaciones: presentaciones(p),
+    }),
+    ldMigas([
+      { nombre: 'Inicio', ruta: '/' },
+      { nombre, ruta: `/producto/${p.id}/` },
+    ]),
+  ];
+}
+const datos = p ? delProducto(p) : inicio ? [ldTienda(), ldSitio()] : [ldTienda()];
+---
+
+{datos.map((d) => <script type="application/ld+json" set:html={comoJson(d)} is:inline />)}

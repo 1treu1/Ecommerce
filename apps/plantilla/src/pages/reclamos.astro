@@ -1,0 +1,203 @@
+---
+// Peticiones, quejas, reclamos y solicitudes sobre datos personales. La solicitud queda radicada en la
+// tienda (POST /api/solicitudes, src/modulos/solicitudes/servidor) con su fecha y el día en que vence la respuesta,
+// y además se abre WhatsApp con el mensaje escrito, como antes.
+import Texto from '../layouts/Texto.astro';
+import { avisoDePrivacidad, casillas, POLITICAS, TIPOS } from '../modulos/legal';
+import { enPrueba } from '../modulos/catalogo/astro';
+import { negocio } from '../negocio';
+import IconoWhatsApp from '../components/IconoWhatsApp.tsx';
+
+const prueba = enPrueba();
+const grupos = [
+  { nombre: 'Sobre un pedido o la tienda', tipos: Object.entries(TIPOS).filter(([, t]) => t.grupo === 'pqr') },
+  { nombre: 'Sobre mis datos personales', tipos: Object.entries(TIPOS).filter(([, t]) => t.grupo === 'datos') },
+];
+const autorizacion = casillas(negocio.vendedor.nombre).solicitud;
+const [antes, despues] = autorizacion.split('política de datos');
+const aviso = avisoDePrivacidad(negocio.vendedor, negocio.whatsapp, 'solicitud').replace(/política de datos$/, '');
+---
+
+<Texto
+  titulo="Peticiones, quejas y reclamos"
+  resumen="Te damos un número con fecha y hora, y te respondemos en máximo 15 días hábiles (10 si solo quieres consultar tus datos)."
+>
+  <form class="flex flex-col gap-5" data-reclamo data-whatsapp={negocio.whatsapp} data-prueba={String(prueba)} novalidate>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="tipo">¿Qué necesitas?</label>
+      <select class="campo-texto" id="tipo" name="tipo">
+        {
+          grupos.map((g) => (
+            <optgroup label={g.nombre}>
+              {g.tipos.map(([valor, t]) => (
+                <option value={valor} data-dias={t.dias} data-grupo={t.grupo}>
+                  {t.nombre}
+                </option>
+              ))}
+            </optgroup>
+          ))
+        }
+      </select>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="nombre">Nombre y apellido</label>
+      <input class="campo-texto" id="nombre" name="nombre" required minlength="3" autocomplete="name" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="celular">Celular con WhatsApp</label>
+      <input class="campo-texto" id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel-national" aria-describedby="celular-nota" />
+      <p class="text-chico" id="celular-nota">Para responderte. Si prefieres, deja solo el correo.</p>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="correo">Correo (opcional)</label>
+      <input class="campo-texto" id="correo" name="correo" type="email" autocomplete="email" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="pedido">Número del pedido (si lo tienes)</label>
+      <input class="campo-texto" id="pedido" name="pedido" autocomplete="off" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-semibold" for="caso">Cuéntanos qué pasó o qué necesitas</label>
+      <textarea class="campo-texto" id="caso" name="caso" rows="5" required minlength="10"></textarea>
+    </div>
+    <label class="flex items-start gap-3 leading-snug">
+      <input type="checkbox" name="acepta" required class="mt-1 size-5 shrink-0 accent-[var(--primary)]" />
+      <span>{antes}<a href={POLITICAS.datos.ruta} target="_blank">política de datos</a>{despues}</span>
+    </label>
+    <p class="text-chico">{aviso}<a href={POLITICAS.datos.ruta} target="_blank">política de datos</a>.</p>
+    <p class="hidden font-semibold text-destructive" role="alert" data-error></p>
+    <button class="boton">Radicar</button>
+  </form>
+
+  <div class="hidden flex-col gap-4" data-radicado tabindex="-1">
+    <h2 class="!pt-0">Tu radicado es <span data-numero></span></h2>
+    <p>Fecha: <span data-fecha></span></p>
+    <p data-plazo></p>
+    <p data-guardado></p>
+    <p data-seguir hidden>
+      <a class="enlace" href="/reclamos/estado/" data-enlace>Ver en qué va mi caso</a> (guarda este enlace: también va en tu mensaje).
+    </p>
+    <p>
+      {
+        prueba
+          ? 'La tienda está en modo de prueba, así que no se envió por WhatsApp.'
+          : 'Se abrió WhatsApp con el mensaje escrito: dale enviar. Guarda el número; con él te decimos en qué va tu caso.'
+      }
+    </p>
+    <p class="bg-card p-5 whitespace-pre-wrap" data-texto></p>
+    {
+      !prueba && (
+        <a class="boton boton-whatsapp self-start !no-underline" data-abrir target="_blank" rel="noopener">
+          <IconoWhatsApp />
+          Abrir WhatsApp
+        </a>
+      )
+    }
+  </div>
+
+  <h2>También puedes</h2>
+  <p>
+    {negocio.vendedor.correo && <>Escribirnos al correo {negocio.vendedor.correo}, o </>}acudir a la <a href="https://www.sic.gov.co/" rel="noopener"
+      >Superintendencia de Industria y Comercio</a
+    >{' '}
+    (para temas de consumo y de datos personales).
+  </p>
+</Texto>
+
+<script>
+  import { celular, enlaceWhatsApp, hoyEnColombia } from '../modulos/base';
+  import { codigoDeSeguimiento, numeroDePedido } from '../modulos/pedidos';
+  import { venceEl, type Tipo } from '../modulos/legal';
+
+  const formulario = document.querySelector<HTMLFormElement>('[data-reclamo]')!;
+  const respuesta = document.querySelector<HTMLElement>('[data-radicado]')!;
+  const error = formulario.querySelector<HTMLElement>('[data-error]')!;
+  const fechaLarga = (d: Date) => d.toLocaleDateString('es-CO', { timeZone: 'UTC', dateStyle: 'long' });
+
+  const decir = (texto: string, campo?: string) => {
+    error.textContent = texto;
+    error.classList.replace('hidden', 'block');
+    if (campo) formulario.querySelector<HTMLElement>(`[name="${campo}"]`)?.focus();
+  };
+
+  formulario.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(formulario);
+    const tipo = String(d.get('tipo')) as Tipo;
+    const opcion = formulario.querySelector<HTMLOptionElement>(`option[value="${tipo}"]`)!;
+    const nombre = String(d.get('nombre')).trim();
+    const cel = String(d.get('celular')).trim();
+    const correo = String(d.get('correo')).trim();
+    const caso = String(d.get('caso')).trim();
+    if (nombre.length < 3) return decir('Escribe tu nombre completo.', 'nombre');
+    if (cel && !celular(cel)) return decir('Escribe un celular de 10 números, que empiece por 3.', 'celular');
+    if (!cel && !correo) return decir('Déjanos un celular o un correo para responderte.', 'celular');
+    if (caso.length < 10) return decir('Cuéntanos un poco más (mínimo 10 letras).', 'caso');
+    if (!d.get('acepta')) return decir('Para radicar necesitamos tu autorización para usar tus datos.', 'acepta');
+
+    const prefijo = opcion.dataset.grupo === 'datos' ? 'HD' : 'PQR';
+    const numero = `${prefijo}-${numeroDePedido(hoyEnColombia())}`;
+    const ahora = new Date();
+    const fecha = ahora.toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' });
+    const vence = venceEl(tipo, ahora);
+    const pedido = String(d.get('pedido')).trim();
+    const codigo = codigoDeSeguimiento();
+    const seguir = `${location.origin}/reclamos/estado/#r=${numero}&c=${codigo}`;
+    const texto = [
+      `${opcion.textContent!.trim()} con radicado ${numero}`,
+      `Fecha: ${fecha}`,
+      `Nombre: ${nombre}`,
+      ...(cel ? [`Celular: ${celular(cel)}`] : []),
+      ...(correo ? [`Correo: ${correo}`] : []),
+      ...(pedido ? [`Pedido: ${pedido}`] : []),
+      '',
+      caso,
+      '',
+      `Para ver en qué va: ${seguir}`,
+    ].join('\n');
+
+    // Se radica en la tienda sin esperar y enseguida se abre WhatsApp, en el mismo toque.
+    const guardado = respuesta.querySelector<HTMLElement>('[data-guardado]')!;
+    guardado.textContent = 'Radicando en la tienda…';
+    fetch('/api/solicitudes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        radicado: numero,
+        codigo,
+        tipo,
+        nombre,
+        celular: cel,
+        correo,
+        pedido,
+        mensaje: caso,
+        aceptaDatos: true,
+        prueba: formulario.dataset.prueba === 'true',
+      }),
+    })
+      .then((r) => {
+        guardado.textContent = r.ok ? 'Quedó radicado en la tienda.' : 'No pudimos radicarlo en la tienda; el mensaje de WhatsApp lleva todo.';
+        if (r.ok) {
+          respuesta.querySelector<HTMLAnchorElement>('[data-enlace]')!.href = seguir;
+          respuesta.querySelector<HTMLElement>('[data-seguir]')!.hidden = false;
+        }
+      })
+      .catch(() => (guardado.textContent = 'No pudimos radicarlo en la tienda; el mensaje de WhatsApp lleva todo.'));
+
+    respuesta.querySelector('[data-numero]')!.textContent = numero;
+    respuesta.querySelector('[data-fecha]')!.textContent = fecha;
+    respuesta.querySelector('[data-plazo]')!.textContent =
+      `Te respondemos en máximo ${opcion.dataset.dias} días hábiles: a más tardar el ${fechaLarga(new Date(vence + 'T12:00:00Z'))}.`;
+    respuesta.querySelector('[data-texto]')!.textContent = texto;
+    if (formulario.dataset.prueba !== 'true') {
+      const enlace = enlaceWhatsApp(formulario.dataset.whatsapp!, texto);
+      respuesta.querySelector<HTMLAnchorElement>('[data-abrir]')!.href = enlace;
+      window.open(enlace, '_blank', 'noopener');
+    }
+    formulario.hidden = true;
+    formulario.classList.replace('flex', 'hidden');
+    respuesta.classList.replace('hidden', 'flex');
+    respuesta.focus();
+  });
+</script>

@@ -1,0 +1,17 @@
+---
+// Una foto puesta sobre la página, en su marco rosado con el pie adentro, como la de la canoa en la portada.
+// La foto se mueve un poco dentro del marco al pasar (si el navegador puede y no molesta el movimiento).
+interface Props {
+  pie?: string;
+  /** Si la foto se mueve dentro del marco al pasar. */
+  asienta?: boolean;
+  class?: string;
+  style?: string;
+}
+const { pie, asienta = true, class: clase, style } = Astro.props;
+---
+
+<figure class:list={['marco-foto', asienta && 'asienta', clase]} style={style}>
+  <div class="ventana"><slot /></div>
+  {pie && <figcaption>{pie}</figcaption>}
+</figure>

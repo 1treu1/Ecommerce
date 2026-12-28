@@ -1,0 +1,26 @@
+---
+// Una foto de producto. Los dibujos (SVG) se usan tal cual; las fotos se achican y se pasan a AVIF y WebP.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  ancho?: number;
+  sizes?: string;
+  prioridad?: boolean;
+  class?: string;
+}
+const { src, alt, ancho = 900, sizes = '(min-width: 64rem) 47vw, 100vw', prioridad = false, class: clase } = Astro.props;
+// Fotos pequeñas también se pasan a AVIF y WebP, en su tamaño real.
+const anchos = src.format === 'svg' ? [] : [...new Set([...[480, 720, 960, 1400].filter((w) => w < src.width), Math.min(src.width, 1400)])];
+const carga = prioridad ? ({ loading: 'eager', fetchpriority: 'high' } as const) : ({ loading: 'lazy', decoding: 'async' } as const);
+---
+
+{
+  src.format === 'svg' ? (
+    <img src={src.src} alt={alt} width="800" height="800" class={clase} {...carga} />
+  ) : (
+    <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={anchos} sizes={sizes} width={Math.min(ancho, src.width)} class={clase} {...carga} />
+  )
+}
