@@ -57,7 +57,7 @@
 
 ## Fase 8. Las dos pruebas finales
 
-- [ ] T39 Camucamu reconstruida con la portada del río. Faltan la equivalencia visual de las páginas interiores y la guía de envío interactiva. Ver la [comparación](ensayo/camucamu-dist.csv).
-- [ ] T40 Organizadores con otro diseño, contra entrega y sin inventario. Tiempo medido. Falta el consumo de tokens, que no quedó registrado.
+- [x] T39 Camucamu reconstruida con guía interactiva, identidad, páginas interiores y video. Ver la [comparación](ensayo/camucamu-dist.csv) y las diferencias intencionales del informe.
+- [x] T40 Organizadores con otro diseño, contra entrega y sin inventario. Generación local repetida en 90,3 s. El generador no llama a modelos de IA. El informe separa los tokens de texto del consumo del asistente.
 - [x] T41 Revisados los criterios de la sección 10 uno por uno. El [informe](ensayo/resultados.md) distingue lo comprobado de lo pendiente.
 - [x] T42 Publicada Orden en Casa en prueba con D1 y R2, con autorización del usuario. Ver [resultados y pendientes de T39 a T41](ensayo/resultados.md).

@@ -43,6 +43,8 @@ const letra = (/** @type {typeof marca.letras.titulo} */ l, /** @type {string} *
 });
 
 export default defineConfig({
+  // Los ensayos pueden compartir node_modules, nunca la colección de productos.
+  cacheDir: './.astro/cache',
   site: sitio(negocio),
   build: { inlineStylesheets: 'always' }, // los estilos llegan con la página: se ve antes
   trailingSlash: 'always',
@@ -53,7 +55,7 @@ export default defineConfig({
     // Una tienda de verdad no nombra a la de muestra (la plantilla es la de muestra).
     alTerminar({ sitio: sitio(negocio), abierta: negocio.estado === 'abierta', otraTienda: negocio.slug === muestra.slug ? [] : palabrasDe(muestra) }),
   ],
-  vite: { plugins: [tailwindcss()] },
+  vite: { cacheDir: '.astro/vite', plugins: [tailwindcss()] },
   markdown: { syntaxHighlight: false }, // aquí no se muestra código
   fonts: [letra(marca.letras.titulo, '--fuente-titulo'), letra(marca.letras.texto, '--fuente-texto')],
   security: {
